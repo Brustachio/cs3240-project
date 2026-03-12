@@ -6,10 +6,19 @@
 <body>
     <h1>Profile Page</h1>
     
-    <div style="border: 2px solid #ccc; padding: 20px; width: 300px;">
-        <h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+    <div style="border: 2px solid #ccc; padding: 20px; width: 300px; text-align: center;">
+        
+        {% if user.socialaccount_set.all %}
+            <img src="{{ user.socialaccount_set.all.0.extra_data.picture }}" alt="Profile Picture" width="100" style="border-radius: 50%;">
+        {% else %}
+            <div style="width: 100px; height: 100px; background-color: lightgray; border-radius: 50%; display: inline-block;"></div>
+        {% endif %}
+        
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        
+        <p><strong>Role:</strong> role name would go here yadadadada</p>
+        
         <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
         
         <br>
         
@@ -18,5 +27,6 @@
             <button type="submit">Log Out</button>
         </form>
     </div>
+
 </body>
 </html>
