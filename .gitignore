@@ -1,3 +1,8 @@
 .env
-myproject\__pycache__
-profiles\__pycache__
+myproject/__pycache__
+profiles/__pycache__
+__pycache__/
+*.pyc
+*.pyo
+.env
+db.sqlite3
