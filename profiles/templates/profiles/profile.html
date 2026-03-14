@@ -12,6 +12,9 @@
         <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
         
         <br>
+        <a href="{% url 'profiles:member' %}">
+            <button>Go to Member Home</button>
+        </a>
         
         <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
