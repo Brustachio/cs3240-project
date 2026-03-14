@@ -19,7 +19,10 @@ def choose_role(request):
         role = request.POST.get("role")
         profile.role = role
         profile.save()
-        return redirect('/profile/')
+        #return redirect('/profile/')
+
+        if role == "member":
+            return redirect("profiles:member_view")
 
     return render(request, 'profiles/choose_role.html')
 
