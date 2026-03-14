@@ -9,6 +9,7 @@
     <div style="border: 2px solid #ccc; padding: 20px; width: 300px;">
         <h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
         <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>User Type:</strong> {{ user.profile.get_role_display }}</p>
         <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
         
         <br>
