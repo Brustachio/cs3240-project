@@ -28,4 +28,7 @@ def choose_role(request):
 
 @login_required
 def member_view(request):
+    if request.user.profile.role != "member":
+        return redirect("profiles:profile")
+
     return render(request, 'profiles/member.html')
