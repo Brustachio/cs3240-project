@@ -4,3 +4,7 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def profile_view(request):
     return render(request, 'profiles/profile.html')
+
+@login_required
+def member_view(request):
+    return render(request, 'profiles/member.html')
