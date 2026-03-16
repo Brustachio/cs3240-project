@@ -5,17 +5,11 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def profile_view(request):
     profile = request.user.profile
-
+    
     if not profile.role:
         return redirect("profiles:choose_role")
-
-    if profile.role == "member":
-        return redirect("profiles:member")
-
-    if profile.role == "cio":
-        return redirect("profiles:exec")
-
-    return render(request, "profiles/profile.html")
+    
+    return render(request, "profiles/profile.html", {"profile": profile})
 
 
 @login_required
