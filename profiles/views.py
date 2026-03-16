@@ -1,42 +1,48 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from .models import Profile
+
 
 @login_required
 def profile_view(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = request.user.profile
 
-    # If user has not chosen a role yet
     if not profile.role:
-        return redirect('/profile/choose-role/')
-    return render(request, 'profiles/profile.html', {'profile': profile})
+        return redirect("profiles:choose_role")
+
+    if profile.role == "member":
+        return redirect("profiles:member")
+
+    if profile.role == "cio":
+        return redirect("profiles:exec")
+
+    return render(request, "profiles/profile.html")
+
 
 @login_required
 def choose_role(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = request.user.profile
+
     if request.method == "POST":
         role = request.POST.get("role")
-        valid_roles = {choice[0] for choice in Profile.ROLE_CHOICES}
+        profile.role = role
+        profile.save()
 
+        if role == "member":
+            return redirect("profiles:member")
 
-        if role in valid_roles:
-            profile.role = role
-            profile.save()
+        if role == "cio":
+            return redirect("profiles:exec")
 
-            if role == "member":
-                return redirect("profiles:member")
-            return redirect("profiles:profile")
+    return render(request, "profiles/choose_role.html")
 
-    return render(request, 'profiles/choose_role.html')
 
 @login_required
 def member_view(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    if profile.role != "member":
+    if request.user.profile.role != "member":
         return redirect("profiles:profile")
 
+    return render(request, "profiles/member.html")
 
-    return render(request, 'profiles/member.html')
 
 @login_required
 def exec_view(request):
@@ -44,4 +50,3 @@ def exec_view(request):
         return redirect("profiles:profile")
 
     return render(request, "profiles/exec.html")
-
