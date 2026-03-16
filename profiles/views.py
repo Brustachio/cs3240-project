@@ -23,6 +23,9 @@ def choose_role(request):
 
         if role == "member":
             return redirect("profiles:member_view")
+        
+        if role == "cio":
+            return redirect("profiles:exec_view")
 
     return render(request, 'profiles/choose_role.html')
 
@@ -32,3 +35,10 @@ def member_view(request):
         return redirect("profiles:profile")
 
     return render(request, 'profiles/member.html')
+
+@login_required
+def exec_view(request):
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    return render(request, "profiles/exec.html")

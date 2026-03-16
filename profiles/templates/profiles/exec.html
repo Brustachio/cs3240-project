@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exec Home Page</title>
+</head>
+<body>
+    <h1>Executive Home Page</h1>
+
+    <div style="border: 2px solid #ccc; padding: 20px; width: 500px;">
+        <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
+        <p>This is your executive dashboard page. You can manage executive responsibilities here.</p>
+        <p><strong>Role:</strong> CIO</p>
+
+        <br>
+
+        <a href="{% url 'profiles:profile' %}">
+            <button>Back to Profile</button>
+        </a>
+
+        <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log Out</button>
+        </form>
+    </div>
+</body>
+</html>
