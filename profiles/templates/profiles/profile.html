@@ -16,11 +16,21 @@
         
         <h2>{{ user.get_full_name|default:user.username }}</h2>
         
-        <p><strong>Role:</strong> role name would go here yadadadada</p>
-        
         <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>User Type:</strong> {{ profile.get_role_display|default:"Not selected" }}</p>
+        <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
         
         <br>
+        <a href="{% url 'profiles:choose_role' %}">
+            <button>Change User Type</button>
+        </a>
+
+        <br><br>
+        {% if profile.role == "member" %}
+            <a href="{% url 'profiles:member' %}">
+                <button>Go to Member Home</button>
+            </a>
+        {% endif %}
         
         <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
