@@ -3,10 +3,10 @@
 <head>
     <title>Exec Home Page</title>
 </head>
-<body>
+<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
     <h1>Executive Home Page</h1>
 
-    <div style="border: 2px solid #ccc; padding: 20px; width: 500px;">
+    <div style="border: 2px solid #ccc; padding: 20px; width: 1000px;">
         <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
         <p>This is your executive dashboard page. You can manage executive responsibilities here.</p>
         <p><strong>Role:</strong> CIO</p>
