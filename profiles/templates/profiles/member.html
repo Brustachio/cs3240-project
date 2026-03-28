@@ -1,22 +1,56 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My Home Page</title>
+    <title>Member Dashboard</title>
 </head>
 <body>
     <h1>Member Home Page</h1>
     <div style="border: 2px solid #ccc; padding: 20px; width: 500px;">
         <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
         <p><strong>Role:</strong> {{ profile.get_role_display }}</p>
-        <p>This is your member dashboard page. View your CIOs on this page.</p>
-        <p><strong>CIOs:</strong> </p>
+
+        <form method="get" action="">
+            <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Search CIOs…"
+                    style="padding: 6px 10px; width: 300px;"
+            />
+            <button type="submit">Search</button>
+        </form>
+
+        <br>
+
+        {% if cios %}
+        <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for cio in cios %}
+            <tr>
+                <td>{{ cio.name }}</td>
+                <td>{{ cio.description }}</td>
+                <td>{{ cio.created_at|date:"M j, Y" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</p>
+        {% endif %}
 
         <br>
         <a href="{% url 'profiles:profile' %}">
             <button>Back to Profile</button>
         </a>
 
-        <form method="post" action="{% url 'account_logout' %}">
+        <form method="post" action="{% url 'account_logout' %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit">Log Out</button>
         </form>
