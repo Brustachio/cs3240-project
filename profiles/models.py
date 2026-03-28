@@ -20,10 +20,7 @@ class Profile(models.Model):
     # To-string method for class Profile
     def __str__(self):
         return f"{self.user.username} - {self.role}"
-<<<<<<< HEAD
     
-=======
-
 class CIO(models.Model):
     STATUS_CHOICES=[
         ('active', 'Active'),
@@ -40,8 +37,7 @@ class CIO(models.Model):
     # to string
     def __str__(self):
         return self.name
-
->>>>>>> main
+    
 # Automatically create a profile when a user is created
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
