@@ -1,47 +1,25 @@
 from django.shortcuts import render, redirect
-<<<<<<< HEAD
-=======
-from .models import CIO
->>>>>>> main
+from .models import CIO 
 from django.contrib.auth.decorators import login_required
 
 
 @login_required
 def profile_view(request):
     profile = request.user.profile
-<<<<<<< HEAD
-
-    # If user has not chosen a role yet
-    if not profile.role:
-        return redirect('/profile/choose-role/')
-    
-    return render(request, 'profiles/profile.html')
-=======
     
     if not profile.role:
         return redirect("profiles:choose_role")
     
     return render(request, "profiles/profile.html", {"profile": profile})
 
->>>>>>> main
 
 @login_required
 def choose_role(request):
     profile = request.user.profile
-<<<<<<< HEAD
-    
-=======
-
->>>>>>> main
     if request.method == "POST":
         role = request.POST.get("role")
         profile.role = role
         profile.save()
-<<<<<<< HEAD
-        return redirect('/profile/')
-    
-    return render(request, 'profiles/choose_role.html')
-=======
 
         if role == "member":
             return redirect("profiles:member")
@@ -98,4 +76,3 @@ def create_cio(request):
         return redirect("profiles:exec")
 
     return render(request, "profiles/create_cio.html")
->>>>>>> main
