@@ -36,8 +36,15 @@ def member_view(request):
     if request.user.profile.role != "member":
         return redirect("profiles:profile")
 
-    return render(request, "profiles/member.html")
+    query = request.GET.get('q', '')
+    cios = CIO.objects.filter(created_by=request.user)
+    if query:
+        cios = cios.filter(name__icontains=query)
 
+    return render(request, "profiles/member.html", {
+        'cios': cios,
+        'query': query,
+    })
 
 @login_required
 def exec_view(request):
