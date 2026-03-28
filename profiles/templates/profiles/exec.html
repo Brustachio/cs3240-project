@@ -13,6 +13,51 @@
 
         <br>
 
+        <!-- Search bar -->
+        <form method="get" action="">
+            <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Search CIOs…"
+                    style="padding: 6px 10px; width: 300px;"
+            />
+            <button type="submit">Search</button>
+        </form>
+
+        <br>
+
+        <!-- Create button -->
+        <a href="{% url 'profiles:create_cio' %}"><button>+ New CIO</button></a>
+
+        <br><br>
+
+        <!-- CIO table -->
+        {% if cios %}
+        <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for cio in cios %}
+            <tr>
+                <td>{{ cio.name }}</td>
+                <td>{{ cio.description }}</td>
+                <td>{{ cio.created_at|date:"M j, Y" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</p>
+        {% endif %}
+
+        <br>
+
         <a href="{% url 'profiles:exec' %}">
             <button>Go to Home</button>
         </a>
