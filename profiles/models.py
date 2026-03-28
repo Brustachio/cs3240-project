@@ -20,7 +20,28 @@ class Profile(models.Model):
     # To-string method for class Profile
     def __str__(self):
         return f"{self.user.username} - {self.role}"
+<<<<<<< HEAD
     
+=======
+
+class CIO(models.Model):
+    STATUS_CHOICES=[
+        ('active', 'Active'),
+        ('pending', 'Pending'),
+        ('inactive', 'Inactive'),
+    ]
+
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cios')
+
+    # to string
+    def __str__(self):
+        return self.name
+
+>>>>>>> main
 # Automatically create a profile when a user is created
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):

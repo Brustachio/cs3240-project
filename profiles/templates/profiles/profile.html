@@ -3,21 +3,50 @@
 <head>
     <title>My Profile</title>
 </head>
-<body>
+<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
     <h1>Profile Page</h1>
     
-    <div style="border: 2px solid #ccc; padding: 20px; width: 300px;">
-        <h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+    <div style="border: 2px solid #ccc; padding: 20px; width: 300px; text-align: center;">
+        
+        {% if user.socialaccount_set.all %}
+            <img src="{{ user.socialaccount_set.all.0.extra_data.picture }}" alt="Profile Picture" width="100" style="border-radius: 50%;">
+        {% else %}
+            <div style="width: 100px; height: 100px; background-color: lightgray; border-radius: 50%; display: inline-block;"></div>
+        {% endif %}
+        
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        
         <p><strong>Email:</strong> {{ user.email }}</p>
+<<<<<<< HEAD
         <p><strong>User Type:</strong> {{ user.profile.get_role_display }}</p>
+=======
+        <p><strong>User Type:</strong> {{ profile.get_role_display|default:"Not selected" }}</p>
+>>>>>>> main
         <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
         
         <br>
+        <a href="{% url 'profiles:choose_role' %}">
+            <button>Change User Type</button>
+        </a>
+
+        <br><br>
+        {% if profile.role == "member" %}
+            <a href="{% url 'profiles:member' %}">
+                <button>Go to Member Home</button>
+            </a>
+        {% endif %}
+
+        {% if profile.role == "cio" %}
+        <a href="{% url 'profiles:exec' %}">
+            <button>Go to Exec Home</button>
+        </a>
+        {% endif %}
         
         <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
             <button type="submit">Log Out</button>
         </form>
     </div>
+
 </body>
 </html>
