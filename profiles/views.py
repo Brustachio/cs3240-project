@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from .models import CIO
 from django.contrib.auth.decorators import login_required
 
 
@@ -43,4 +44,29 @@ def exec_view(request):
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
-    return render(request, "profiles/exec.html")
+    query = request.GET.get('q', '')
+    cios = CIO.objects.filter(created_by=request.user)
+    if query:
+        cios = cios.filter(name__icontains=query)
+
+    return render(request, "profiles/exec.html", {
+        'cios': cios,
+        'query': query,
+    })
+
+@login_required
+def create_cio(request):
+    if request.user.profile.role != "cio":
+        return redirect("profiles:exec")
+
+    if request.method == "POST":
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        CIO.objects.create(
+            name=name,
+            description=description,
+            created_by=request.user
+        )
+        return redirect("profiles:exec")
+
+    return render(request, "profiles/create_cio.html")
