@@ -3,10 +3,11 @@
 <head>
     <title>Member Dashboard</title>
 </head>
-<body>
-    <h1>Member Home Page</h1>
-    <div style="border: 2px solid #ccc; padding: 20px; width: 500px;">
+<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
+<h1>Member dashboard</h1>
+    <div style="border: 2px solid #ccc; padding: 20px; width: 1000px;">
         <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
+        <p>This is your member dashboard page. You can join and view CIOs here.</p>
         <p><strong>Role:</strong> {{ profile.get_role_display }}</p>
 
         <form method="get" action="">
