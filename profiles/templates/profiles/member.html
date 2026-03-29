@@ -30,6 +30,7 @@
                 <th>Name</th>
                 <th>Description</th>
                 <th>Created</th>
+                <th>Action</th>
             </tr>
             </thead>
             <tbody>
@@ -38,6 +39,22 @@
                 <td>{{ cio.name }}</td>
                 <td>{{ cio.description }}</td>
                 <td>{{ cio.created_at|date:"M j, Y" }}</td>
+                <td>
+                    {% if cio.user_status == "approved" %}
+                        <a href="{% url 'profiles:cio_detail' cio.id %}">
+                            <button>Enter</button>
+                        </a>
+
+                    {% elif cio.user_status == "pending" %}
+                        <button disabled>Pending...</button>
+
+                    {% else %}
+                        <form method="post" action="{% url 'profiles:request_join' cio.id %}">
+                            {% csrf_token %}
+                            <button type="submit">Request to Join</button>
+                        </form>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
             </tbody>
