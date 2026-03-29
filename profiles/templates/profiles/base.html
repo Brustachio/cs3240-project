@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CIO Management System{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f7f8fb;
+            --surface: #ffffff;
+            --border: #d8deea;
+            --text: #172033;
+            --muted: #5a6780;
+            --primary: #0b57d0;
+            --primary-soft: #e7f0ff;
+            --success-soft: #e8f8ef;
+            --danger: #b42318;
+            --danger-soft: #fff0ef;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: var(--text);
+            background: linear-gradient(180deg, #f9fbff 0%, #eef3fb 100%);
+        }
+
+        .container {
+            width: min(1200px, 100% - 2rem);
+            margin: 1.5rem auto 2rem;
+        }
+
+        .container-narrow {
+            width: min(760px, 100% - 2rem);
+            margin: 1.5rem auto 2rem;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .col-main {
+            flex: 1 1 700px;
+            min-width: 0;
+        }
+
+        .col-side {
+            flex: 0 1 320px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 14px rgba(9, 24, 63, 0.06);
+            padding: 1rem 1.1rem;
+        }
+
+        .card + .card {
+            margin-top: 1rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        h1 { font-size: 1.75rem; }
+        h2 { font-size: 1.35rem; }
+        h3 { font-size: 1.1rem; }
+
+        .subtitle {
+            margin: 0.4rem 0 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c6d8ff;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            padding: 0.25rem 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+        }
+
+        .meta-grid {
+            margin-top: 0.9rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .meta-item {
+            background: #f8faff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.18rem;
+        }
+
+        .meta-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+            margin-top: 0.8rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.65rem 0.7rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 0.93rem;
+        }
+
+        .table thead th {
+            background: #f5f8ff;
+            font-size: 0.82rem;
+            color: #31415f;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .field {
+            margin-top: 0.9rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.88rem;
+            color: #30405f;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.6rem 0.65rem;
+            font: inherit;
+            color: inherit;
+            background: #fff;
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 0.7rem;
+        }
+
+        .btn-row {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 0.54rem 0.8rem;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 0.92rem;
+            background: #fff;
+            color: #27344f;
+            border-color: var(--border);
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #f5f7fa;
+            border-color: #b2c6f6;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #0a4bb8;
+            border-color: #0a4bb8;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #27344f;
+            border-color: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #9a1f14;
+            border-color: #9a1f14;
+        }
+
+        .alert {
+            margin-top: 0.8rem;
+            border: 1px solid #f2b8b5;
+            background: #fff2f1;
+            color: #7f1d1d;
+            border-radius: 10px;
+            padding: 0.7rem;
+            font-size: 0.9rem;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.86rem;
+            margin-top: 0.35rem;
+        }
+
+        .empty {
+            margin-top: 0.8rem;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 0.9rem;
+            background: #fbfcff;
+            color: var(--muted);
+        }
+
+        .danger-zone {
+            border-color: #f3c5c2;
+            background: var(--danger-soft);
+        }
+
+        .status-public {
+            background: var(--success-soft);
+            border-color: #b6e4c8;
+            color: #0f7f39;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .avatar-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-soft), #e0e7ff);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .cio-header-with-img {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .cio-header-text {
+            flex: 1;
+        }
+
+        .cio-org-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .action-grid {
+            display: grid;
+            gap: 0.7rem;
+            margin-top: 0.8rem;
+        }
+
+        .action-link {
+            display: block;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem;
+            transition: all 0.15s ease;
+        }
+
+        .action-link:hover {
+            border-color: #b2c6f6;
+            box-shadow: 0 3px 8px rgba(9, 24, 63, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .action-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .action-sub {
+            margin-top: 0.25rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                width: min(1200px, 100% - 1rem);
+            }
+
+            .container-narrow {
+                width: min(760px, 100% - 1rem);
+            }
+
+            .col-side {
+                flex: 1 1 100%;
+            }
+
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,27 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <title>Create CIO</title>
-</head>
-<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
-<h1>Create a new CIO</h1>
+{% extends "profiles/base.html" %}
 
-<div style="border: 2px solid #ccc; padding: 20px; width: 500px;">
-    <form method="post">
-        {% csrf_token %}
+{% block title %}Create CIO - Executive Dashboard{% endblock %}
 
-        <label>Name</label><br>
-        <input type="text" name="name" required style="width: 100%; padding: 6px; margin-bottom: 12px;"/><br>
+{% block content %}
+    <div class="container-narrow">
+        <section class="card">
+            <h1>Create a New CIO</h1>
+            <p class="subtitle">Set up a new student organization to manage members, events, and communications.</p>
 
-        <label>Description</label><br>
-        <textarea name="description" rows="4" style="width: 100%; padding: 6px; margin-bottom: 12px;"></textarea><br>
+            <form method="post">
+                {% csrf_token %}
 
-        <button type="submit">Create CIO</button>
-    </form>
+                <div class="field">
+                    <label for="name">CIO Name</label>
+                    <input id="name" name="name" type="text" maxlength="255" placeholder="e.g., Tech Club, Debate Society" required>
+                    <div class="hint">The name of your student organization.</div>
+                </div>
 
-    <br>
-    <a href="{% url 'profiles:exec' %}"><button>Back to Dashboard</button></a>
-</div>
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Describe your CIO mission, audience, activities, and goals..."></textarea>
+                    <div class="hint">Optional. Helps members understand what your CIO is about.</div>
+                </div>
 
-</body>
-</html>
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit">Create CIO</button>
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

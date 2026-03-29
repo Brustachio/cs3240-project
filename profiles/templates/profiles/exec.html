@@ -1,75 +1,180 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Exec Home Page</title>
-</head>
-<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
-    <h1>Executive Home Page</h1>
+{% extends "profiles/base.html" %}
 
-    <div style="border: 2px solid #ccc; padding: 20px; width: 1000px;">
-        <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
-        <p>This is your executive dashboard page. You can manage executive responsibilities here.</p>
-        <p><strong>Role:</strong> CIO</p>
+{% block title %}Executive Dashboard{% endblock %}
 
-        <br>
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <main class="col-main">
+                <section class="card">
+                    <div class="header">
+                        <div>
+                            <h1>Executive Dashboard</h1>
+                            <p class="subtitle">Welcome, {{ user.get_full_name|default:user.username }}.</p>
+                        </div>
+                        <span class="badge">Executive/Officer</span>
+                    </div>
 
-        <!-- Search bar -->
-        <form method="get" action="">
-            <input
-                    type="text"
-                    name="q"
-                    value="{{ query }}"
-                    placeholder="Search CIOs…"
-                    style="padding: 6px 10px; width: 300px;"
-            />
-            <button type="submit">Search</button>
-        </form>
+                    {% if cio %}
+                        <div class="cio-header-with-img">
+                            {% if cio.image_url %}
+                                <img src="{{ cio.image_url }}" alt="{{ cio.name }}" class="avatar">
+                            {% else %}
+                                <div class="avatar-placeholder">🏢</div>
+                            {% endif %}
+                            <div class="cio-header-text">
+                                <h2>{{ cio.name }}</h2>
+                                <p class="subtitle">{{ cio.description|default:"No CIO description provided yet." }}</p>
+                            </div>
+                        </div>
 
-        <br>
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <div class="meta-label">Status</div>
+                                <div class="meta-value">
+                                    <span class="badge {% if cio.status == 'public' %}status-public{% endif %}">
+                                        {{ cio.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Created On</div>
+                                <div class="meta-value">{{ cio.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Executive Owner</div>
+                                <div class="meta-value">{{ cio.created_by.get_full_name|default:cio.created_by.username }}</div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty">
+                            No CIO record is linked to your account yet. Create one to activate your dashboard.
+                        </div>
+                    {% endif %}
 
-        <!-- Create button -->
-        <a href="{% url 'profiles:create_cio' %}"><button>+ New CIO</button></a>
+                    <div class="btn-row">
+                        {% if cio %}
+                            <a class="btn btn-primary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
+                        {% else %}
+                            <a class="btn btn-primary" href="{% url 'profiles:cio_settings_redirect' %}">CIO Settings</a>
+                        {% endif %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:create_cio' %}">Create New CIO</a>
+                        <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
+                    </div>
+                </section>
 
-        <br><br>
+                <section class="card">
+                    <h3>Your CIO Organizations</h3>
+                    <p class="subtitle">Select a CIO to view its roster and details.</p>
 
-        <!-- CIO table -->
-        {% if cios %}
-        <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Created</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for cio in cios %}
-            <tr>
-                <td>{{ cio.name }}</td>
-                <td>{{ cio.description }}</td>
-                <td>{{ cio.created_at|date:"M j, Y" }}</td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p>No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</p>
-        {% endif %}
+                    {% if cios %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cios %}
+                                        <tr>
+                                            <td>
+                                                <div class="cio-org-row">
+                                                    {% if item.image_url %}
+                                                        <img src="{{ item.image_url }}" alt="{{ item.name }}" class="avatar" style="width: 48px; height: 48px;">
+                                                    {% else %}
+                                                        <div class="avatar-placeholder" style="width: 48px; height: 48px; font-size: 1.2rem;">🏢</div>
+                                                    {% endif %}
+                                                    <span>{{ item.name }}</span>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.get_status_display }}</td>
+                                            <td>{{ item.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
+                                                |
+                                                <a href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">You have not created any CIOs yet.</div>
+                    {% endif %}
+                </section>
 
-        <br>
+                <section class="card">
+                    <h3>Roster Management</h3>
+                    <p class="subtitle">Members associated with the selected CIO.</p>
 
-        <a href="{% url 'profiles:exec' %}">
-            <button>Go to Home</button>
-        </a>
+                    {% if roster %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Join Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for member in roster %}
+                                        <tr>
+                                            <td>{{ member.user.get_full_name|default:member.user.username }}</td>
+                                            <td>{{ member.user.email|default:"-" }}</td>
+                                            <td>{{ member.get_role_display|default:member.role|default:"-" }}</td>
+                                            <td>{{ member.user.date_joined|date:"M d, Y" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">
+                            No roster members found for this CIO yet.
+                        </div>
+                    {% endif %}
+                </section>
+            </main>
 
-        <a href="{% url 'profiles:profile' %}">
-            <button>Back to Profile</button>
-        </a>
+            <aside class="col-side">
+                <section class="card">
+                    <h3>Quick Actions</h3>
+                    <p class="subtitle">Module shortcuts for your executive tools.</p>
 
-        <form method="post" action="{% url 'account_logout' %}">
-            {% csrf_token %}
-            <button type="submit">Log Out</button>
-        </form>
+                    <div class="action-grid">
+                        <a class="action-link" href="#" aria-label="Manage Files module placeholder">
+                            <div class="action-title">Manage Files (S3)</div>
+                            <div class="action-sub">Upload and organize CIO documents.</div>
+                        </a>
+
+                        <a class="action-link" href="#" aria-label="Announcements module placeholder">
+                            <div class="action-title">Send Announcements/Messages</div>
+                            <div class="action-sub">Broadcast updates to members quickly.</div>
+                        </a>
+
+                        <a class="action-link" href="#" aria-label="Events module placeholder">
+                            <div class="action-title">Manage Events</div>
+                            <div class="action-sub">Create, edit, and publish upcoming events.</div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>Session</h3>
+                    <p class="subtitle">Sign out when you are done managing your CIO hub.</p>
+                    <form method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-secondary" type="submit">Log Out</button>
+                    </form>
+                </section>
+            </aside>
+        </div>
     </div>
-</body>
-</html>
+{% endblock %}
