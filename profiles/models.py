@@ -16,7 +16,7 @@ class Profile(models.Model):
         choices=ROLE_CHOICES, 
         blank=True,
         null = True)
-    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="S3 URL for user profile image. Set by S3 integration.")
+    profile_picture = models.ImageField(upload_to='profile_pictures/', blank=True, null=True )
 
     # To-string method for class Profile
     def __str__(self):

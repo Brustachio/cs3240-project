@@ -48,29 +48,18 @@
 
         <section class="card">
             <h3>Profile Picture Framework</h3>
-            <p class="subtitle">Google profile picture is automatic. You can override it with your own image URL for now.</p>
+            <p class="subtitle">Your Google profile picture is used by default. You can upload your own profile picture instead.</p>
 
-            <form method="post" action="">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="save_profile_image">
-
-                <div class="field">
-                    <label for="image_url">Profile Image URL</label>
-                    <input id="image_url" name="image_url" type="url" value="{{ profile.image_url|default:'' }}" placeholder="https://...">
-                    <div class="hint">
-                        Custom image override. Leave empty to use Google photo.
-                        {% if google_picture_url %}<br>Google photo detected and used by default.{% endif %}
+                <form method ="post" enctype="multipart/form-data" action="">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_profile_picture">
+                    <div class="field">
+                        <label for="image_upload">Profile Image Upload</label>
+                        <input id="image_upload" name="image_upload" type="file" accept="image/*">
+                        <div class="hint">Upload an image from your computer.</div>
                     </div>
-                </div>
-
-                <div class="field">
-                    <label for="image_upload">Profile Image Upload (Coming Soon)</label>
-                    <input id="image_upload" name="image_upload" type="file" disabled style="opacity: 0.5; cursor: not-allowed;">
-                    <div class="hint">S3 file upload will be enabled once the storage module is integrated.</div>
-                </div>
-
                 <div class="btn-row">
-                    <button class="btn btn-primary" type="submit">Save Profile Image URL</button>
+                    <button class="btn btn-primary" type="submit">Upload Photo</button>
                 </div>
             </form>
 

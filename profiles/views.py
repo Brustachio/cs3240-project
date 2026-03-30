@@ -12,16 +12,19 @@ def profile_view(request):
 
     if request.method == "POST":
         action = request.POST.get("action")
-        if action == "save_profile_image":
-            image_url = request.POST.get("image_url", "").strip()
-            profile.image_url = image_url or None
-            profile.save(update_fields=["image_url"])
-            return redirect(f"{reverse('profiles:profile')}?updated=1")
+        
         if action == "use_google_image":
-            profile.image_url = None
-            profile.save(update_fields=["image_url"])
+            profile.profile_picture = None
+            profile.save()
             return redirect(f"{reverse('profiles:profile')}?updated=1")
-    
+        
+        if action == "upload_profile_picture":
+            uploaded_file = request.FILES.get("image_upload")
+            if uploaded_file:
+                profile.profile_picture.save(uploaded_file.name, uploaded_file)
+                profile.save()
+            return redirect(f"{reverse('profiles:profile')}?updated=1")
+        
     if not profile.role:
         return redirect("profiles:choose_role")
     
@@ -30,8 +33,14 @@ def profile_view(request):
     if google_account:
         google_picture_url = google_account.extra_data.get("picture")
 
-    profile_picture_url = profile.image_url or google_picture_url
-
+    if profile.profile_picture:
+        profile_picture_url = profile.profile_picture.url
+        print("PROFILE PIC URL:", profile_picture_url)
+        has_custom_profile_image = True
+    else:
+        profile_picture_url = google_picture_url
+        has_custom_profile_image = False
+    
     return render(
         request,
         "profiles/profile.html",
@@ -40,7 +49,7 @@ def profile_view(request):
             "updated": request.GET.get("updated") == "1",
             "profile_picture_url": profile_picture_url,
             "google_picture_url": google_picture_url,
-            "has_custom_profile_image": bool(profile.image_url),
+            "has_custom_profile_image": has_custom_profile_image,
         },
     )
 
