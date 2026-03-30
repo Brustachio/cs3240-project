@@ -1,13 +1,20 @@
-<h2>Select your account type</h2>
+{% extends "profiles/base.html" %}
 
-<form method="POST">
-    {% csrf_token %}
+{% block title %}Choose User Type{% endblock %}
 
-    <button type="submit" name="role" value="member">
-        Member
-    </button>
+{% block content %}
+    <div class="container-narrow">
+        <section class="card">
+            <h1>Choose Your User Type</h1>
+            <p class="subtitle">Select how you want to use CIO Hub today.</p>
 
-    <button type="submit" name="role" value="cio">
-        CIO
-    </button>
-</form>
+            <form method="post">
+                {% csrf_token %}
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit" name="role" value="member">Continue as Member</button>
+                    <button class="btn btn-secondary" type="submit" name="role" value="cio">Continue as Executive (CIO)</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

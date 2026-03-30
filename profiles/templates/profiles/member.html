@@ -1,60 +1,62 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Member Dashboard</title>
-</head>
-<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
-<h1>Member dashboard</h1>
-    <div style="border: 2px solid #ccc; padding: 20px; width: 1000px;">
-        <h2>Hello, {{ user.get_full_name|default:user.username }}!</h2>
-        <p>This is your member dashboard page. You can join and view CIOs here.</p>
-        <p><strong>Role:</strong> {{ profile.get_role_display }}</p>
+{% extends "profiles/base.html" %}
 
-        <form method="get" action="">
-            <input
-                    type="text"
-                    name="q"
-                    value="{{ query }}"
-                    placeholder="Search CIOs…"
-                    style="padding: 6px 10px; width: 300px;"
-            />
-            <button type="submit">Search</button>
-        </form>
+{% block title %}Member Dashboard{% endblock %}
 
-        <br>
+{% block content %}
+    <div class="container">
+        <section class="card">
+            <div class="header">
+                <div>
+                    <h1>Member Dashboard</h1>
+                    <p class="subtitle">Hello, {{ user.get_full_name|default:user.username }}. Browse and explore available CIO organizations.</p>
+                </div>
+                <span class="badge">Member</span>
+            </div>
 
-        {% if cios %}
-        <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Created</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for cio in cios %}
-            <tr>
-                <td>{{ cio.name }}</td>
-                <td>{{ cio.description }}</td>
-                <td>{{ cio.created_at|date:"M j, Y" }}</td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p>No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</p>
-        {% endif %}
+            <form method="get" action="">
+                <div class="field">
+                    <label for="q">Search CIOs</label>
+                    <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search by name...">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </div>
+            </form>
+        </section>
 
-        <br>
-        <a href="{% url 'profiles:profile' %}">
-            <button>Back to Profile</button>
-        </a>
+        <section class="card">
+            <h3>Available CIOs</h3>
+            <p class="subtitle">Organizations you can view and follow.</p>
 
-        <form method="post" action="{% url 'account_logout' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit">Log Out</button>
-        </form>
+            {% if cios %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cio in cios %}
+                                <tr>
+                                    <td>{{ cio.name }}</td>
+                                    <td>{{ cio.description|default:"-" }}</td>
+                                    <td>{{ cio.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</div>
+            {% endif %}
+
+            <div class="btn-row">
+                <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
+                <a class="btn btn-danger" href="{% url 'account_logout' %}">Log Out</a>
+            </div>
+        </section>
     </div>
-</body>
-</html>
+{% endblock %}

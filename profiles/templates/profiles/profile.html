@@ -1,48 +1,103 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My Profile</title>
-</head>
-<body style="display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;">
-    <h1>Profile Page</h1>
-    
-    <div style="border: 2px solid #ccc; padding: 20px; width: 300px; text-align: center;">
-        
-        {% if user.socialaccount_set.all %}
-            <img src="{{ user.socialaccount_set.all.0.extra_data.picture }}" alt="Profile Picture" width="100" style="border-radius: 50%;">
-        {% else %}
-            <div style="width: 100px; height: 100px; background-color: lightgray; border-radius: 50%; display: inline-block;"></div>
-        {% endif %}
-        
-        <h2>{{ user.get_full_name|default:user.username }}</h2>
-        
-        <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>User Type:</strong> {{ profile.get_role_display|default:"Not selected" }}</p>
-        <p><strong>Date Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
-        
-        <br>
-        <a href="{% url 'profiles:choose_role' %}">
-            <button>Change User Type</button>
-        </a>
+{% extends "profiles/base.html" %}
 
-        <br><br>
-        {% if profile.role == "member" %}
-            <a href="{% url 'profiles:member' %}">
-                <button>Go to Member Home</button>
-            </a>
-        {% endif %}
+{% block title %}My Profile{% endblock %}
 
-        {% if profile.role == "cio" %}
-        <a href="{% url 'profiles:exec' %}">
-            <button>Go to Exec Home</button>
-        </a>
-        {% endif %}
-        
-        <form method="post" action="{% url 'account_logout' %}">
-            {% csrf_token %}
-            <button type="submit">Log Out</button>
-        </form>
+{% block content %}
+    <div class="container-narrow">
+        <section class="card">
+            <div class="header">
+                <div>
+                    <h1>My Profile</h1>
+                    <p class="subtitle">Manage your account details and profile picture.</p>
+                </div>
+                <span class="badge">{{ profile.get_role_display|default:"Role not selected" }}</span>
+            </div>
+
+            {% if updated %}
+                <div class="alert" style="border-color:#b6e4c8;background:#ecfaf1;color:#166534;">Profile image settings updated.</div>
+            {% endif %}
+
+            <div class="cio-header-with-img" style="margin-top: 0.5rem;">
+                {% if profile_picture_url %}
+                    <img src="{{ profile_picture_url }}" alt="{{ user.get_full_name|default:user.username }}" class="avatar" style="border-radius: 50%; width: 96px; height: 96px;">
+                {% else %}
+                    <div class="avatar-placeholder" style="border-radius: 50%; width: 96px; height: 96px;">👤</div>
+                {% endif %}
+
+                <div class="cio-header-text">
+                    <h2>{{ user.get_full_name|default:user.username }}</h2>
+                    <p class="subtitle">{{ user.email|default:"No email on file" }}</p>
+                </div>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <div class="meta-label">Username</div>
+                    <div class="meta-value">{{ user.username }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">User Type</div>
+                    <div class="meta-value">{{ profile.get_role_display|default:"Not selected" }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Date Joined</div>
+                    <div class="meta-value">{{ user.date_joined|date:"M d, Y" }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Profile Picture Framework</h3>
+            <p class="subtitle">Google profile picture is automatic. You can override it with your own image URL for now.</p>
+
+            <form method="post" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_profile_image">
+
+                <div class="field">
+                    <label for="image_url">Profile Image URL</label>
+                    <input id="image_url" name="image_url" type="url" value="{{ profile.image_url|default:'' }}" placeholder="https://...">
+                    <div class="hint">
+                        Custom image override. Leave empty to use Google photo.
+                        {% if google_picture_url %}<br>Google photo detected and used by default.{% endif %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="image_upload">Profile Image Upload (Coming Soon)</label>
+                    <input id="image_upload" name="image_upload" type="file" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    <div class="hint">S3 file upload will be enabled once the storage module is integrated.</div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit">Save Profile Image URL</button>
+                </div>
+            </form>
+
+            {% if has_custom_profile_image and google_picture_url %}
+                <form method="post" action="" style="margin-top: 0.65rem;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="use_google_image">
+                    <button class="btn btn-secondary" type="submit">Use Google Profile Photo Instead</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3>Quick Navigation</h3>
+            <div class="btn-row" style="align-items: center;">
+                <a class="btn btn-secondary" href="{% url 'profiles:choose_role' %}">Change User Type</a>
+
+                {% if profile.role == "member" %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Go to Member Dashboard</a>
+                {% endif %}
+
+                {% if profile.role == "cio" %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Go to Executive Dashboard</a>
+                {% endif %}
+
+                <a class="btn btn-danger" href="{% url 'account_logout' %}">Log Out</a>
+            </div>
+        </section>
     </div>
-
-</body>
-</html>
+{% endblock %}

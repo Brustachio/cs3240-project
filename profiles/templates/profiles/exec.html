@@ -169,10 +169,7 @@
                 <section class="card">
                     <h3>Session</h3>
                     <p class="subtitle">Sign out when you are done managing your CIO hub.</p>
-                    <form method="post" action="{% url 'account_logout' %}">
-                        {% csrf_token %}
-                        <button class="btn btn-secondary" type="submit">Log Out</button>
-                    </form>
+                    <a class="btn btn-danger" href="{% url 'account_logout' %}">Log Out</a>
                 </section>
             </aside>
         </div>

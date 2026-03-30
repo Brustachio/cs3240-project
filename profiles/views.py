@@ -8,11 +8,40 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def profile_view(request):
     profile = request.user.profile
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "save_profile_image":
+            image_url = request.POST.get("image_url", "").strip()
+            profile.image_url = image_url or None
+            profile.save(update_fields=["image_url"])
+            return redirect(f"{reverse('profiles:profile')}?updated=1")
+        if action == "use_google_image":
+            profile.image_url = None
+            profile.save(update_fields=["image_url"])
+            return redirect(f"{reverse('profiles:profile')}?updated=1")
     
     if not profile.role:
         return redirect("profiles:choose_role")
     
-    return render(request, "profiles/profile.html", {"profile": profile})
+    google_picture_url = None
+    google_account = request.user.socialaccount_set.filter(provider="google").first()
+    if google_account:
+        google_picture_url = google_account.extra_data.get("picture")
+
+    profile_picture_url = profile.image_url or google_picture_url
+
+    return render(
+        request,
+        "profiles/profile.html",
+        {
+            "profile": profile,
+            "updated": request.GET.get("updated") == "1",
+            "profile_picture_url": profile_picture_url,
+            "google_picture_url": google_picture_url,
+            "has_custom_profile_image": bool(profile.image_url),
+        },
+    )
 
 
 @login_required
@@ -21,14 +50,10 @@ def choose_role(request):
 
     if request.method == "POST":
         role = request.POST.get("role")
-        profile.role = role
-        profile.save()
-
-        if role == "member":
-            return redirect("profiles:member")
-
-        if role == "cio":
-            return redirect("profiles:exec")
+        if role in {"member", "cio"}:
+            profile.role = role
+            profile.save(update_fields=["role"])
+            return redirect("profiles:profile")
 
     return render(request, "profiles/choose_role.html")
 
