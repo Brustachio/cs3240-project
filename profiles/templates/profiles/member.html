@@ -26,7 +26,7 @@
 
         <section class="card">
             <h3>Available CIOs</h3>
-            <p class="subtitle">Organizations you can view and follow.</p>
+            <p class="subtitle">Organizations you can view and request access to.</p>
 
             {% if cios %}
                 <div class="table-wrap">
@@ -36,6 +36,7 @@
                                 <th>Name</th>
                                 <th>Description</th>
                                 <th>Created</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -44,6 +45,18 @@
                                     <td>{{ cio.name }}</td>
                                     <td>{{ cio.description|default:"-" }}</td>
                                     <td>{{ cio.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if cio.user_status == "approved" %}
+                                            <a href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
+                                        {% elif cio.user_status == "pending" %}
+                                            <span class="hint">Pending...</span>
+                                        {% else %}
+                                            <form method="post" action="{% url 'profiles:request_join' cio.id %}" style="margin:0;">
+                                                {% csrf_token %}
+                                                <button class="btn btn-secondary" type="submit">Request to Join</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>

@@ -97,6 +97,8 @@
                                                 <a href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
                                                 |
                                                 <a href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
+                                                |
+                                                <a href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -105,6 +107,40 @@
                         </div>
                     {% else %}
                         <div class="empty">You have not created any CIOs yet.</div>
+                    {% endif %}
+                </section>
+
+                <section class="card">
+                    <h3>Join Requests</h3>
+                    <p class="subtitle">Pending membership requests waiting for executive review.</p>
+
+                    {% if memberships %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>CIO</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for m in memberships %}
+                                        <tr>
+                                            <td>{{ m.user.get_full_name|default:m.user.username }}</td>
+                                            <td>{{ m.cio.name }}</td>
+                                            <td>
+                                                <a href="{% url 'profiles:approve_membership' m.id %}">Approve</a>
+                                                |
+                                                <a href="{% url 'profiles:reject_membership' m.id %}">Reject</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No pending requests right now.</div>
                     {% endif %}
                 </section>
 
@@ -136,9 +172,7 @@
                             </table>
                         </div>
                     {% else %}
-                        <div class="empty">
-                            No roster members found for this CIO yet.
-                        </div>
+                        <div class="empty">No roster members found for this CIO yet.</div>
                     {% endif %}
                 </section>
             </main>

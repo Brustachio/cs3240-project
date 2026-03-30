@@ -1,9 +1,10 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.core.exceptions import FieldError
-from django.urls import reverse
-from .models import CIO, Profile
-from django.contrib.auth.decorators import login_required
+from datetime import datetime
 
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from .models import CIO, Event, Membership, Profile
 
 @login_required
 def profile_view(request):
@@ -47,7 +48,6 @@ def profile_view(request):
 @login_required
 def choose_role(request):
     profile = request.user.profile
-
     if request.method == "POST":
         role = request.POST.get("role")
         if role in {"member", "cio"}:
@@ -64,9 +64,15 @@ def member_view(request):
         return redirect("profiles:profile")
 
     query = request.GET.get('q', '')
-    cios = CIO.objects.filter(created_by=request.user)
+    cios = CIO.objects.filter(status='public').order_by("-created_at")
     if query:
         cios = cios.filter(name__icontains=query)
+
+    memberships = Membership.objects.filter(user=request.user)
+    membership_map = {m.cio_id: m.status for m in memberships}
+
+    for cio in cios:
+        cio.user_status = membership_map.get(cio.id)
 
     return render(request, "profiles/member.html", {
         'cios': cios,
@@ -74,11 +80,32 @@ def member_view(request):
     })
 
 @login_required
+def request_join(request, cio_id):
+    if request.user.profile.role != "member":
+        return redirect("profiles:profile")
+
+    if request.method == "POST":
+        membership, _ = Membership.objects.get_or_create(
+            user=request.user,
+            cio_id=cio_id,
+            defaults={"status": "pending"}
+        )
+        if membership.status == "rejected":
+            membership.status = "pending"
+            membership.save(update_fields=["status"])
+
+    return redirect('profiles:member')
+
+@login_required
 def exec_view(request):
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
     cios = CIO.objects.filter(created_by=request.user).order_by("-created_at")
+    query = request.GET.get("q", "")
+    if query:
+        cios = cios.filter(name__icontains=query)
+
     selected_cio_id = request.GET.get("cio")
 
     if selected_cio_id:
@@ -86,30 +113,58 @@ def exec_view(request):
     else:
         cio = cios.first()
 
+    memberships = (
+        Membership.objects.filter(cio__in=cios, status="pending")
+        .select_related("user", "cio")
+        .order_by("cio__name", "user__username")
+    )
+
     roster = Profile.objects.none()
 
     if cio:
-        # Preferred schema: Profile has a ForeignKey to CIO named cio.
-        try:
-            roster = (
-                Profile.objects.select_related("user")
-                .filter(cio=cio)
-                .order_by("user__last_name", "user__first_name", "user__username")
-            )
-        except FieldError:
-            # Fallback schema: if no direct profile-to-CIO relation exists yet,
-            # include the CIO creator profile so the table can still render.
-            roster = (
-                Profile.objects.select_related("user")
-                .filter(user=cio.created_by)
-                .order_by("user__last_name", "user__first_name", "user__username")
-            )
+        approved_user_ids = Membership.objects.filter(
+            cio=cio,
+            status="approved",
+        ).values_list("user_id", flat=True)
+
+        roster = (
+            Profile.objects.select_related("user")
+            .filter(user_id__in=approved_user_ids)
+            .order_by("user__last_name", "user__first_name", "user__username")
+        )
 
     return render(request, "profiles/exec.html", {
         "cios": cios,
         "cio": cio,
+        "query": query,
+        "memberships": memberships,
         "roster": roster,
     })
+
+@login_required
+def approve_membership(request, membership_id):
+    membership = get_object_or_404(Membership, id=membership_id)
+
+    if membership.cio.created_by != request.user:
+        return redirect("profiles:profile")
+
+    membership.status = "approved"
+    membership.save()
+
+    return redirect("profiles:exec")
+
+
+@login_required
+def reject_membership(request, membership_id):
+    membership = get_object_or_404(Membership, id=membership_id)
+
+    if membership.cio.created_by != request.user:
+        return redirect("profiles:profile")
+
+    membership.status = "rejected"
+    membership.save()
+
+    return redirect("profiles:exec")
 
 @login_required
 def create_cio(request):
@@ -122,12 +177,12 @@ def create_cio(request):
         CIO.objects.create(
             name=name,
             description=description,
-            created_by=request.user
+            created_by=request.user,
+            status="hidden",
         )
         return redirect("profiles:exec")
 
     return render(request, "profiles/create_cio.html")
-
 
 @login_required
 def cio_settings_redirect(request):
@@ -178,3 +233,61 @@ def cio_settings_view(request, cio_id):
             return redirect(f"{reverse('profiles:exec')}?cio={cio.id}")
 
     return render(request, "profiles/cio_settings.html", {"cio": cio})
+
+
+@login_required
+def cio_detail(request, cio_id):
+    cio = get_object_or_404(CIO, id=cio_id)
+
+    if request.user != cio.created_by:
+        membership = Membership.objects.filter(
+            user=request.user,
+            cio=cio,
+            status="approved",
+        ).first()
+
+        if not membership:
+            return redirect("profiles:member")
+
+    events = Event.objects.filter(cio=cio).order_by("date")
+
+    return render(request, "profiles/cio_detail.html", {
+        "cio": cio,
+        "events": events,
+    })
+
+
+@login_required
+def create_event(request, cio_id):
+    cio = get_object_or_404(CIO, id=cio_id)
+
+    if cio.created_by != request.user:
+        return redirect("profiles:exec")
+
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        date = request.POST.get("date")
+
+        if not title or not date:
+            return render(
+                request,
+                "profiles/create_event.html",
+                {
+                    "cio": cio,
+                    "error": "Title and date are required.",
+                },
+            )
+
+        event_date = datetime.fromisoformat(date)
+
+        Event.objects.create(
+            title=title,
+            description=description,
+            date=event_date,
+            cio=cio,
+        )
+
+        return redirect("profiles:cio_detail", cio_id=cio.id)
+
+    return render(request, "profiles/create_event.html", {"cio": cio})
