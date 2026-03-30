@@ -193,10 +193,17 @@
                             <div class="action-sub">Broadcast updates to members quickly.</div>
                         </a>
 
-                        <a class="action-link" href="#" aria-label="Events module placeholder">
-                            <div class="action-title">Manage Events</div>
-                            <div class="action-sub">Create, edit, and publish upcoming events.</div>
-                        </a>
+                        {% if cio %}
+                            <a class="action-link" href="{% url 'profiles:create_event' cio.id %}" aria-label="Manage Events">
+                                <div class="action-title">Manage Events</div>
+                                <div class="action-sub">Create, edit, and publish upcoming events.</div>
+                            </a>
+                        {% else %}
+                            <a class="action-link" href="{% url 'profiles:create_cio' %}" aria-label="Create CIO to manage events">
+                                <div class="action-title">Manage Events</div>
+                                <div class="action-sub">Create a CIO first to start adding events.</div>
+                            </a>
+                        {% endif %}
                     </div>
                 </section>
 
