@@ -238,8 +238,12 @@ def cio_settings_view(request, cio_id):
 @login_required
 def cio_detail(request, cio_id):
     cio = get_object_or_404(CIO, id=cio_id)
+    is_cio_owner = (
+        request.user.profile.role == "cio"
+        and request.user == cio.created_by
+    )
 
-    if request.user != cio.created_by:
+    if not is_cio_owner:
         membership = Membership.objects.filter(
             user=request.user,
             cio=cio,
@@ -247,6 +251,8 @@ def cio_detail(request, cio_id):
         ).first()
 
         if not membership:
+            if request.user.profile.role != "member":
+                return redirect("profiles:profile")
             return redirect("profiles:member")
 
     events = Event.objects.filter(cio=cio).order_by("date")
@@ -254,11 +260,15 @@ def cio_detail(request, cio_id):
     return render(request, "profiles/cio_detail.html", {
         "cio": cio,
         "events": events,
+        "can_manage_cio": is_cio_owner,
     })
 
 
 @login_required
 def create_event(request, cio_id):
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
     cio = get_object_or_404(CIO, id=cio_id)
 
     if cio.created_by != request.user:

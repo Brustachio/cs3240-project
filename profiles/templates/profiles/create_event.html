@@ -1,13 +1,59 @@
-<h1>Create Event for {{ cio.name }}</h1>
+{% extends "profiles/base.html" %}
 
-<form method="post">
-    {% csrf_token %}
+{% block title %}Create Event - {{ cio.name }}{% endblock %}
 
-    <input type="text" name="title" placeholder="Title"><br><br>
+{% block content %}
+    <div class="container-narrow">
+        <section class="card">
+            <h1>Create Event</h1>
+            <p class="subtitle">Add an event for <strong>{{ cio.name }}</strong>.</p>
 
-    <textarea name="description" placeholder="Description"></textarea><br><br>
+            {% if error %}
+                <div class="alert">{{ error }}</div>
+            {% endif %}
 
-    <input type="date" name="date"><br><br>
+            <form method="post">
+                {% csrf_token %}
 
-    <button type="submit">Create Event</button>
-</form>
+                <div class="field">
+                    <label for="title">Event Title</label>
+                    <input
+                        id="title"
+                        name="title"
+                        type="text"
+                        maxlength="255"
+                        value="{{ request.POST.title|default:'' }}"
+                        placeholder="e.g., Spring Kickoff Meeting"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Agenda, venue, attendance details, or notes..."
+                    >{{ request.POST.description|default:'' }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="date">Event Date</label>
+                    <input
+                        id="date"
+                        name="date"
+                        type="date"
+                        value="{{ request.POST.date|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit">Create Event</button>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}
