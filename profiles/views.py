@@ -64,7 +64,7 @@ def member_view(request):
         return redirect("profiles:profile")
 
     query = request.GET.get('q', '')
-    cios = CIO.objects.filter(status='public').order_by("-created_at")
+    cios = CIO.objects.all()
     if query:
         cios = cios.filter(name__icontains=query)
 
