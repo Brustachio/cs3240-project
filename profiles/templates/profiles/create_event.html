@@ -1,0 +1,13 @@
+<h1>Create Event for {{ cio.name }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <input type="text" name="title" placeholder="Title"><br><br>
+
+    <textarea name="description" placeholder="Description"></textarea><br><br>
+
+    <input type="date" name="date"><br><br>
+
+    <button type="submit">Create Event</button>
+</form>

@@ -33,21 +33,28 @@
         <br><br>
 
         <!-- CIO table -->
-        {% if cios %}
+        <h2>My CIOs</h2>
+        {% if my_cios %}
         <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
             <thead>
             <tr>
                 <th>Name</th>
                 <th>Description</th>
                 <th>Created</th>
+                <th>Action</th>
             </tr>
             </thead>
             <tbody>
-            {% for cio in cios %}
+            {% for cio in my_cios %}
             <tr>
                 <td>{{ cio.name }}</td>
                 <td>{{ cio.description }}</td>
                 <td>{{ cio.created_at|date:"M j, Y" }}</td>
+                <td>
+                    <a href="{% url 'profiles:cio_detail' cio.id %}">
+                        <button>Enter</button>
+                    </a>
+                </td>
             </tr>
             {% endfor %}
             </tbody>
@@ -57,6 +64,38 @@
         {% endif %}
 
         <br>
+        <h2>Join Requests</h2>
+
+        {% if memberships %}
+        <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse;">
+            <thead>
+            <tr>
+                <th>User</th>
+                <th>CIO</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for m in memberships %}
+            <tr>
+                <td>{{ m.user.username }}</td>
+                <td>{{ m.cio.name }}</td>
+                <td>
+                    <a href="{% url 'profiles:approve_membership' m.id %}">
+                        <button>Approve</button>
+                    </a>
+
+                    <a href="{% url 'profiles:reject_membership' m.id %}">
+                        <button>Reject</button>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No pending requests.</p>
+        {% endif %}
 
         <a href="{% url 'profiles:exec' %}">
             <button>Go to Home</button>

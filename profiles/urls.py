@@ -9,5 +9,10 @@ urlpatterns = [
     path('choose-role/', choose_role, name='choose_role'),
     path('member/', views.member_view, name='member'),
     path('exec/', views.exec_view, name='exec'),
+    path('membership/<int:membership_id>/approve/', views.approve_membership, name='approve_membership'),
+    path('membership/<int:membership_id>/reject/', views.reject_membership, name='reject_membership'),
     path('cio/create/', views.create_cio, name='create_cio'),
+    path('cio/<int:cio_id>/', views.cio_detail, name='cio_detail'),
+    path('cio/<int:cio_id>/join/', views.request_join, name='request_join'),
+    path("cio/<int:cio_id>/create_event/", views.create_event, name="create_event"),
 ]

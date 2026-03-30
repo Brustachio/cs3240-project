@@ -1,0 +1,35 @@
+<h1>{{ cio.name }}</h1>
+
+<p>{{ cio.description }}</p>
+<p>Status: {{ cio.get_status_display }}</p>
+<p>Created at: {{ cio.created_at }}</p>
+
+{% if request.user == cio.created_by %}
+    <a href="{% url 'profiles:create_event' cio.id %}">
+        <button>Create Event</button>
+    </a>
+{% endif %}
+
+<hr>
+
+<h2>Events</h2>
+
+{% if events %}
+    <ul>
+        {% for event in events %}
+            <li>
+                <strong>{{ event.title }}</strong><br>
+                {{ event.description }}<br>
+                {{ event.date }}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No events yet.</p>
+{% endif %}
+
+<br>
+
+<a href="{% url 'profiles:member' %}">
+    <button>Back</button>
+</a>
