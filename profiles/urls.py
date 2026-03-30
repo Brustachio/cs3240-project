@@ -1,14 +1,19 @@
 from django.urls import path
-from . import views 
+from . import views
 from .views import choose_role
 
-
 app_name = 'profiles'
+
 urlpatterns = [
     path('', views.profile_view, name='profile'),
     path('choose-role/', choose_role, name='choose_role'),
     path('member/', views.member_view, name='member'),
     path('exec/', views.exec_view, name='exec'),
+
+    path('chat/', views.inbox_view, name='inbox'),
+    path('chat/start/<int:user_id>/', views.start_chat_view, name='start_chat'),
+    path('chat/<int:conversation_id>/', views.conversation_view, name='conversation'),
+
     path('membership/<int:membership_id>/approve/', views.approve_membership, name='approve_membership'),
     path('membership/<int:membership_id>/reject/', views.reject_membership, name='reject_membership'),
     path('cio/create/', views.create_cio, name='create_cio'),

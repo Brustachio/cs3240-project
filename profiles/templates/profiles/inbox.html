@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inbox</title>
+</head>
+<body>
+    <h1>Your Chats</h1>
+
+    <a href="{% url 'profiles:profile' %}">Back to Profile</a>
+
+    <hr>
+
+    <h2>Start a New Chat</h2>
+    {% for user in users %}
+        <div style="margin-bottom: 10px;">
+            <span>{{ user.username }}</span>
+            <a href="{% url 'profiles:start_chat' user.id %}">Message</a>
+        </div>
+    {% empty %}
+        <p>No other users found.</p>
+    {% endfor %}
+
+    <hr>
+
+    <h2>Existing Conversations</h2>
+    {% for conversation in conversations %}
+        <div style="margin-bottom: 16px;">
+            {% for user in conversation.users.all %}
+                {% if user != request.user %}
+                    <a href="{% url 'profiles:conversation' conversation.id %}">
+                        Chat with {{ user.username }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p>No conversations yet.</p>
+    {% endfor %}
+</body>
+</html>

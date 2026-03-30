@@ -4,7 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .models import CIO, Event, Membership, Profile
+from .models import CIO, Event, Membership, Profile, Conversation, Message
+
+from django.contrib.auth.models import User
+from django.db.models import Count
 
 @login_required
 def profile_view(request):
@@ -310,3 +313,75 @@ def create_event(request, cio_id):
         return redirect("profiles:cio_detail", cio_id=cio.id)
 
     return render(request, "profiles/create_event.html", {"cio": cio})
+
+def get_or_create_conversation(user1, user2):
+    conversations = (
+        Conversation.objects.annotate(num_users=Count("users"))
+        .filter(num_users=2, users=user1)
+        .filter(users=user2)
+        .distinct()
+    )
+
+    if conversations.exists():
+        return conversations.first()
+
+    conversation = Conversation.objects.create()
+    conversation.users.add(user1, user2)
+    return conversation
+
+
+@login_required
+def inbox_view(request):
+    conversations = request.user.conversations.all().order_by("-created_at")
+    users = User.objects.exclude(id=request.user.id)
+
+    return render(
+        request,
+        "profiles/inbox.html",
+        {
+            "conversations": conversations,
+            "users": users,
+        },
+    )
+
+
+@login_required
+def start_chat_view(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+
+    if other_user == request.user:
+        return redirect("profiles:inbox")
+
+    conversation = get_or_create_conversation(request.user, other_user)
+    return redirect("profiles:conversation", conversation_id=conversation.id)
+
+
+@login_required
+def conversation_view(request, conversation_id):
+    conversation = get_object_or_404(Conversation, id=conversation_id)
+
+    if request.user not in conversation.users.all():
+        return redirect("profiles:inbox")
+
+    if request.method == "POST":
+        content = request.POST.get("content", "").strip()
+        if content:
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                content=content
+            )
+        return redirect("profiles:conversation", conversation_id=conversation.id)
+
+    messages = conversation.messages.order_by("timestamp")
+    other_user = conversation.users.exclude(id=request.user.id).first()
+
+    return render(
+        request,
+        "profiles/conversation.html",
+        {
+            "conversation": conversation,
+            "messages": messages,
+            "other_user": other_user,
+        },
+    )
