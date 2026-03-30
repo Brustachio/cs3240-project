@@ -63,6 +63,32 @@ class Event(models.Model):
 
     def __str__(self):
         return self.title
+
+class Conversation(models.Model):
+    users = models.ManyToManyField(User, related_name="conversations")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        usernames = ", ".join(user.username for user in self.users.all())
+        return f"Conversation {self.id}: {usernames}"
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.CASCADE,
+        related_name="messages"
+    )
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="sent_messages"
+    )
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.sender.username}: {self.content[:30]}"
     
 # Automatically create a profile when a user is created
 @receiver(post_save, sender=User)
