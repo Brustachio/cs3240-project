@@ -229,7 +229,9 @@
 
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert" style="border-color:#b6e4c8;background:#ecfaf1;color:#166534;">{{ message }}</div>
+                    {% if "success" not in message.tags %}
+                        <div class="alert" style="border-color:#b6e4c8;background:#ecfaf1;color:#166534;">{{ message }}</div>
+                    {% endif %}
                 {% endfor %}
             {% endif %}
 
