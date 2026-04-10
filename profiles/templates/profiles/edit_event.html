@@ -1,0 +1,58 @@
+{% extends "profiles/base.html" %}
+
+{% block title %}Edit Event - {{ cio.name }}{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <section class="card">
+        <h1>Edit Event</h1>
+        <p class="subtitle">Update event for <strong>{{ cio.name }}</strong>.</p>
+
+        {% if error %}
+        <div class="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="title">Event Title</label>
+                <input
+                        id="title"
+                        name="title"
+                        type="text"
+                        maxlength="255"
+                        value="{{ event.title }}"
+                        placeholder="e.g., Spring Kickoff Meeting"
+                        required
+                >
+            </div>
+
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea
+                        id="description"
+                        name="description"
+                >{{ event.description }}</textarea>
+            </div>
+
+            <div class="field">
+                <label for="date">Event Date</label>
+                <input
+                        id="date"
+                        name="date"
+                        type="date"
+                        value="{{ event.date|date:'Y-m-d' }}"
+                        required
+                >
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" type="submit">Save Changes</button>
+                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
+                <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
