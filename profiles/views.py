@@ -308,6 +308,7 @@ def create_event(request, cio_id):
             description=description,
             date=event_date,
             cio=cio,
+            host=request.user,
         )
 
         return redirect("profiles:cio_detail", cio_id=cio.id)
@@ -339,6 +340,7 @@ def edit_event(request, cio_id, event_id):
                     "error": "Title and date are required.",
                 },
             )
+        event.host = request.user
         event_date = datetime.fromisoformat(date)
         event.title = title
         event.description = description
@@ -353,6 +355,32 @@ def edit_event(request, cio_id, event_id):
             "event": event,
         },
     )
+
+def event_detail(request, cio_id, event_id):
+    cio = get_object_or_404(CIO, id=cio_id)
+    event = get_object_or_404(Event, id=event_id, cio=cio)
+
+    is_attending = request.user in event.attendees.all()
+
+    return render(
+        request,
+        "profiles/event_detail.html",
+        {
+            "cio": cio,
+            "event": event,
+            "is_attending": is_attending,
+        },
+    )
+
+def rsvp_event(request, cio_id, event_id):
+    event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
+
+    if request.user in event.attendees.all():
+        event.attendees.remove(request.user)
+    else:
+        event.attendees.add(request.user)
+
+    return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
 
 def get_or_create_conversation(user1, user2):
     conversations = (
