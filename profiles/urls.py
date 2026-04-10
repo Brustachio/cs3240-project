@@ -23,4 +23,6 @@ urlpatterns = [
     path('cio/<int:cio_id>/join/', views.request_join, name='request_join'),
     path("cio/<int:cio_id>/create_event/", views.create_event, name="create_event"),
     path('cio/<int:cio_id>/event/<int:event_id>/edit/', views.edit_event, name='edit_event'),
+    path("cio/<int:cio_id>/event/<int:event_id>/", views.event_detail, name="event_detail"),
+    path("cio/<int:cio_id>/event/<int:event_id>/rsvp/", views.rsvp_event, name="rsvp_event"),
 ]
