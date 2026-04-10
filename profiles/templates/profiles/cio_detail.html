@@ -59,6 +59,15 @@
                                     <td><strong>{{ event.title }}</strong></td>
                                     <td>{{ event.description|default:"-" }}</td>
                                     <td>{{ event.date|date:"M d, Y" }}</td>
+
+                                    {% if can_manage_cio %}
+                                        <td>
+                                            <a class="btn btn-sm btn-secondary"
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
+                                                Edit
+                                            </a>
+                                        </td>
+                                    {% endif %}
                                 </tr>
                             {% endfor %}
                         </tbody>
