@@ -314,6 +314,46 @@ def create_event(request, cio_id):
 
     return render(request, "profiles/create_event.html", {"cio": cio})
 
+def edit_event(request, cio_id, event_id):
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cio = get_object_or_404(CIO, id=cio_id)
+
+    if cio.created_by != request.user:
+        return redirect("profiles:exec")
+    event = get_object_or_404(Event, id=event_id, cio=cio)
+
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        date = request.POST.get("date")
+
+        if not title or not date:
+            return render(
+                request,
+                "profiles/edit_event.html",
+                {
+                    "cio": cio,
+                    "event": event,
+                    "error": "Title and date are required.",
+                },
+            )
+        event_date = datetime.fromisoformat(date)
+        event.title = title
+        event.description = description
+        event.date = event_date
+        event.save()
+        return redirect("profiles:cio_detail", cio_id=cio.id)
+    return render(
+        request,
+        "profiles/edit_event.html",
+        {
+            "cio": cio,
+            "event": event,
+        },
+    )
+
 def get_or_create_conversation(user1, user2):
     conversations = (
         Conversation.objects.annotate(num_users=Count("users"))
