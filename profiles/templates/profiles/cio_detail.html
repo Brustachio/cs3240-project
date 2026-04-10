@@ -56,7 +56,11 @@
                         <tbody>
                             {% for event in events %}
                                 <tr>
-                                    <td><strong>{{ event.title }}</strong></td>
+                                    <td>
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
+                                            <strong>{{ event.title }}</strong>
+                                        </a>
+                                    </td>
                                     <td>{{ event.description|default:"-" }}</td>
                                     <td>{{ event.date|date:"M d, Y" }}</td>
 
