@@ -11,6 +11,9 @@ from django.db.models import Count
 
 @login_required
 def profile_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     profile = request.user.profile
 
     if request.method == "POST":
@@ -59,8 +62,12 @@ def profile_view(request):
 
 @login_required
 def choose_role(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
     profile = request.user.profile
     if request.method == "POST":
+        if profile.role:
+            return redirect("profiles:profile")
         role = request.POST.get("role")
         if role in {"member", "cio"}:
             profile.role = role
@@ -69,9 +76,34 @@ def choose_role(request):
 
     return render(request, "profiles/choose_role.html")
 
+def is_user_admin(user):
+    return hasattr(user, 'profile') and user.profile.role == 'admin'
+
+@login_required
+def user_admin_dashboard(request):
+    if not is_user_admin(request.user):
+        return redirect("profiles:profile")
+    
+    users = User.objects.all()
+
+    if request.method == "POST":
+        user_id = request.POST.get("user_id")
+        new_role = request.POST.get("role")
+
+        if new_role in ["member","cio"]:
+            user = User.objects.get(id=user_id)
+            user.profile.role = new_role
+            user.profile.save()
+    
+    return render(request, "profiles/user_admin.html",{
+        "users": users
+    })
 
 @login_required
 def member_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "member":
         return redirect("profiles:profile")
 
@@ -93,6 +125,9 @@ def member_view(request):
 
 @login_required
 def request_join(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "member":
         return redirect("profiles:profile")
 
@@ -110,6 +145,9 @@ def request_join(request, cio_id):
 
 @login_required
 def exec_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
@@ -155,6 +193,9 @@ def exec_view(request):
 
 @login_required
 def approve_membership(request, membership_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     membership = get_object_or_404(Membership, id=membership_id)
 
     if membership.cio.created_by != request.user:
@@ -168,6 +209,9 @@ def approve_membership(request, membership_id):
 
 @login_required
 def reject_membership(request, membership_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     membership = get_object_or_404(Membership, id=membership_id)
 
     if membership.cio.created_by != request.user:
@@ -180,6 +224,9 @@ def reject_membership(request, membership_id):
 
 @login_required
 def create_cio(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:exec")
 
@@ -198,6 +245,9 @@ def create_cio(request):
 
 @login_required
 def cio_settings_redirect(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
@@ -210,6 +260,9 @@ def cio_settings_redirect(request):
 
 @login_required
 def cio_settings_view(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
@@ -249,6 +302,9 @@ def cio_settings_view(request, cio_id):
 
 @login_required
 def cio_detail(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     cio = get_object_or_404(CIO, id=cio_id)
     is_cio_owner = (
         request.user.profile.role == "cio"
@@ -278,6 +334,9 @@ def cio_detail(request, cio_id):
 
 @login_required
 def create_event(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
@@ -316,6 +375,9 @@ def create_event(request, cio_id):
     return render(request, "profiles/create_event.html", {"cio": cio})
 
 def edit_event(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
@@ -357,6 +419,9 @@ def edit_event(request, cio_id, event_id):
     )
 
 def event_detail(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     cio = get_object_or_404(CIO, id=cio_id)
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
@@ -373,6 +438,9 @@ def event_detail(request, cio_id, event_id):
     )
 
 def rsvp_event(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
 
     if request.user in event.attendees.all():
@@ -383,6 +451,9 @@ def rsvp_event(request, cio_id, event_id):
     return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
 
 def get_or_create_conversation(user1, user2):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     conversations = (
         Conversation.objects.annotate(num_users=Count("users"))
         .filter(num_users=2, users=user1)
@@ -400,6 +471,9 @@ def get_or_create_conversation(user1, user2):
 
 @login_required
 def inbox_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     conversations = request.user.conversations.all().order_by("-created_at")
     users = User.objects.exclude(id=request.user.id)
 
@@ -415,6 +489,9 @@ def inbox_view(request):
 
 @login_required
 def start_chat_view(request, user_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     other_user = get_object_or_404(User, id=user_id)
 
     if other_user == request.user:
@@ -426,6 +503,9 @@ def start_chat_view(request, user_id):
 
 @login_required
 def conversation_view(request, conversation_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
     conversation = get_object_or_404(Conversation, id=conversation_id)
 
     if request.user not in conversation.users.all():
