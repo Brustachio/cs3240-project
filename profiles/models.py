@@ -8,7 +8,8 @@ from django.conf import settings
 class Profile(models.Model):
     ROLE_CHOICES = [
         ('member', 'Member'),   # normal users
-        ('cio', 'CIO'),     # admin
+        ('cio', 'CIO'),     # cio
+        ('admin', 'User Administrator'),    #admin
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)

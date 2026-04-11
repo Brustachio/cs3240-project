@@ -1,0 +1,22 @@
+<form method="POST" action="{% url 'profiles:logout' %}">
+  {% csrf_token %}
+  <button type="submit">Logout</button>
+</form>
+
+<h2>User Management</h2>
+
+{% for user in users %}
+<form method="POST">
+  {% csrf_token %}
+  {{ user.username }} - {{ user.profile.role }}
+
+  <input type="hidden" name="user_id" value="{{ user.id }}">
+
+  <select name="role">
+    <option value="member">Member</option>
+    <option value="cio">CIO</option>
+  </select>
+
+  <button type="submit">Update</button>
+</form>
+{% endfor %}

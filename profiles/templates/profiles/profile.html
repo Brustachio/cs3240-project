@@ -75,7 +75,6 @@
         <section class="card">
             <h3>Quick Navigation</h3>
             <div class="btn-row" style="align-items: center;">
-                <a class="btn btn-secondary" href="{% url 'profiles:choose_role' %}">Change User Type</a>
 
                 {% if profile.role == "member" %}
                     <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Go to Member Dashboard</a>

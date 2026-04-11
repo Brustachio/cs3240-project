@@ -1,10 +1,13 @@
 from django.urls import path
 from . import views
 from .views import choose_role
+from django.contrib.auth.views import LogoutView
 
 app_name = 'profiles'
 
 urlpatterns = [
+    path('admin-dashboard/', views.user_admin_dashboard, name='user_admin_dashboard'),
+    path('logout/', LogoutView.as_view(next_page='/accounts/login/'), name='logout'),
     path('', views.profile_view, name='profile'),
     path('choose-role/', choose_role, name='choose_role'),
     path('member/', views.member_view, name='member'),
