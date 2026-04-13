@@ -32,7 +32,8 @@ def profile_view(request):
             return redirect(f"{reverse('profiles:profile')}?updated=1")
         
     if not profile.role:
-        return redirect("profiles:choose_role")
+        profile.role = "member"
+        profile.save(update_fields=["role"])
     
     google_picture_url = None
     google_account = request.user.socialaccount_set.filter(provider="google").first()
@@ -58,24 +59,6 @@ def profile_view(request):
             "has_custom_profile_image": has_custom_profile_image,
         },
     )
-
-
-@login_required
-def choose_role(request):
-    if request.user.profile.role == 'admin':
-        return redirect('profiles:user_admin_dashboard')
-    profile = request.user.profile
-    if request.method == "POST":
-        if profile.role:
-            return redirect("profiles:profile")
-        role = request.POST.get("role")
-        if role in {"member", "cio"}:
-            profile.role = role
-            profile.save(update_fields=["role"])
-            return redirect("profiles:profile")
-
-    return render(request, "profiles/choose_role.html")
-
 def is_user_admin(user):
     return hasattr(user, 'profile') and user.profile.role == 'admin'
 
