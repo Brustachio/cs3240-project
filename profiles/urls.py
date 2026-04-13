@@ -13,7 +13,6 @@ urlpatterns = [
 
     path('chat/', views.inbox_view, name='inbox'),
     path('chat/start/<int:user_id>/', views.start_chat_view, name='start_chat'),
-    path('chat/<int:conversation_id>/', views.conversation_view, name='conversation'),
 
     path('membership/<int:membership_id>/approve/', views.approve_membership, name='approve_membership'),
     path('membership/<int:membership_id>/reject/', views.reject_membership, name='reject_membership'),

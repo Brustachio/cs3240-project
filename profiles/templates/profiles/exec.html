@@ -58,6 +58,7 @@
                         {% else %}
                             <a class="btn btn-primary" href="{% url 'profiles:cio_settings_redirect' %}">CIO Settings</a>
                         {% endif %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Messages</a>
                         <a class="btn btn-secondary" href="{% url 'profiles:create_cio' %}">Create New CIO</a>
                         <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
                     </div>
@@ -192,6 +193,11 @@
                     <p class="subtitle">Module shortcuts for your executive tools.</p>
 
                     <div class="action-grid">
+                        <a class="action-link" href="{% url 'profiles:inbox' %}" aria-label="Open Messages">
+                            <div class="action-title">Messages</div>
+                            <div class="action-sub">Open the merged chat screen and reply to members.</div>
+                        </a>
+
                         <a class="action-link" href="#" aria-label="Manage Files module placeholder">
                             <div class="action-title">Manage Files (S3)</div>
                             <div class="action-sub">Upload and organize CIO documents.</div>

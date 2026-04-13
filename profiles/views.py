@@ -507,20 +507,120 @@ def get_or_create_conversation(user1, user2):
     return conversation
 
 
+def get_user_avatar_url(user):
+    if hasattr(user, "profile") and user.profile.profile_picture:
+        return user.profile.profile_picture.url
+
+    google_account = user.socialaccount_set.filter(provider="google").first()
+    if google_account:
+        return google_account.extra_data.get("picture")
+
+    return None
+
+
 @login_required
 def inbox_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
     
-    conversations = request.user.conversations.all().order_by("-created_at")
-    users = User.objects.exclude(id=request.user.id)
+    conversations = request.user.conversations.all().prefetch_related("users", "messages").order_by("-created_at")
+    selected_conversation_id = request.GET.get("conversation") or request.POST.get("conversation_id")
+    selected_new_user_id = request.GET.get("new_user") or request.POST.get("new_user_id")
+    selected_conversation = None
+    if selected_conversation_id:
+        selected_conversation = conversations.filter(id=selected_conversation_id).first()
+
+    selected_new_user = None
+    if selected_new_user_id:
+        selected_new_user = get_object_or_404(User, id=selected_new_user_id)
+        if selected_new_user.id == request.user.id:
+            selected_new_user = None
+
+    seen_threads = request.session.get("seen_threads", {})
+    if selected_conversation and request.method != "POST":
+        selected_last_message = selected_conversation.messages.order_by("-timestamp").first()
+        seen_threads[str(selected_conversation.id)] = selected_last_message.timestamp.isoformat() if selected_last_message else ""
+        request.session["seen_threads"] = seen_threads
+
+    conversation_summaries = []
+    existing_chat_user_ids = set()
+    for conversation in conversations:
+        other_user = conversation.users.exclude(id=request.user.id).first()
+        last_message = conversation.messages.order_by("-timestamp").first()
+        if not last_message:
+            continue
+        seen_at = seen_threads.get(str(conversation.id))
+        has_new_reply = bool(
+            last_message
+            and last_message.sender_id != request.user.id
+            and (not seen_at or last_message.timestamp.isoformat() > seen_at)
+        )
+
+        if other_user:
+            existing_chat_user_ids.add(other_user.id)
+
+        conversation_summaries.append({
+            "conversation": conversation,
+            "other_user": other_user,
+            "last_message": last_message,
+            "has_new_reply": has_new_reply,
+            "other_user_avatar_url": get_user_avatar_url(other_user) if other_user else None,
+        })
+
+    users = User.objects.exclude(id=request.user.id).exclude(id__in=existing_chat_user_ids)
+
+    new_chat_users = []
+    for user in users:
+        new_chat_users.append({
+            "user": user,
+            "avatar_url": get_user_avatar_url(user),
+        })
+    if not selected_conversation and not selected_new_user:
+        selected_conversation = conversations.first()
+
+    selected_other_user = None
+    selected_other_user_avatar_url = None
+    selected_messages = []
+    if selected_conversation:
+        selected_other_user = selected_conversation.users.exclude(id=request.user.id).first()
+        selected_other_user_avatar_url = get_user_avatar_url(selected_other_user) if selected_other_user else None
+        selected_messages = selected_conversation.messages.select_related("sender").order_by("timestamp")
+        last_message = selected_messages.last()
+        seen_threads[str(selected_conversation.id)] = last_message.timestamp.isoformat() if last_message else ""
+        request.session["seen_threads"] = seen_threads
+    elif selected_new_user:
+        selected_other_user = selected_new_user
+        selected_other_user_avatar_url = get_user_avatar_url(selected_new_user)
+
+    if request.method == "POST":
+        content = request.POST.get("content", "").strip()
+        if content:
+            target_conversation = selected_conversation
+            if not target_conversation and selected_new_user:
+                target_conversation = get_or_create_conversation(request.user, selected_new_user)
+
+            if target_conversation:
+                Message.objects.create(
+                    conversation=target_conversation,
+                    sender=request.user,
+                    content=content,
+                )
+                return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
+
+        return redirect(reverse('profiles:inbox'))
 
     return render(
         request,
         "profiles/inbox.html",
         {
-            "conversations": conversations,
-            "users": users,
+            "conversation_summaries": conversation_summaries,
+            "new_chat_users": new_chat_users,
+            "selected_conversation": selected_conversation,
+            "selected_other_user": selected_other_user,
+            "selected_other_user_avatar_url": selected_other_user_avatar_url,
+            "selected_messages": selected_messages,
+            "selected_conversation_id": selected_conversation.id if selected_conversation else None,
+            "selected_new_user_id": selected_new_user.id if selected_new_user else None,
         },
     )
 
@@ -535,42 +635,7 @@ def start_chat_view(request, user_id):
     if other_user == request.user:
         return redirect("profiles:inbox")
 
-    conversation = get_or_create_conversation(request.user, other_user)
-    return redirect("profiles:conversation", conversation_id=conversation.id)
-
-
-@login_required
-def conversation_view(request, conversation_id):
-    if request.user.profile.role == 'admin':
-        return redirect('profiles:user_admin_dashboard')
-    
-    conversation = get_object_or_404(Conversation, id=conversation_id)
-
-    if request.user not in conversation.users.all():
-        return redirect("profiles:inbox")
-
-    if request.method == "POST":
-        content = request.POST.get("content", "").strip()
-        if content:
-            Message.objects.create(
-                conversation=conversation,
-                sender=request.user,
-                content=content
-            )
-        return redirect("profiles:conversation", conversation_id=conversation.id)
-
-    messages = conversation.messages.order_by("timestamp")
-    other_user = conversation.users.exclude(id=request.user.id).first()
-
-    return render(
-        request,
-        "profiles/conversation.html",
-        {
-            "conversation": conversation,
-            "messages": messages,
-            "other_user": other_user,
-        },
-    )
+    return redirect(f"{reverse('profiles:inbox')}?new_user={other_user.id}")
 
 @login_required
 def calendar_view(request):
