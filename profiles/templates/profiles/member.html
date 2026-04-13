@@ -5,13 +5,17 @@
 {% block content %}
     <div class="container">
         <section class="card">
-            <div class="header">
+            <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
                 <div>
                     <h1>Member Dashboard</h1>
-                    <p class="subtitle">Hello, {{ user.get_full_name|default:user.username }}. Browse and explore available CIO organizations.</p>
-                </div>
+                    <p class="subtitle">Hello, {{ user.get_full_name|default:user.username }}. Browse and explore available CIO organizations.
+                    </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a class="btn btn-primary" href="{% url 'profiles:calendar' %}">View My Calendar</a>
                 <span class="badge">Member</span>
             </div>
+        </div>
 
             <form method="get" action="">
                 <div class="field">

@@ -1,0 +1,61 @@
+{% extends "profiles/base.html" %}
+
+{% block title %}My Calendar{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="card">
+        <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h1>My Calendar</h1>
+                <p class="subtitle">Track the events you've RSVP’d to.</p>
+            </div>
+            <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
+        </div>
+    </section>
+
+    <section class="card">
+        {% if events %}
+            {% regroup events by date as grouped_events %}
+
+            {% for group in grouped_events %}
+                <div style="margin-bottom: 28px;">
+                    <h2 style="margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;">
+                        {{ group.grouper|date:"l, M d, Y" }}
+                    </h2>
+
+                    <div style="display:grid; gap:16px;">
+                        {% for event in group.list %}
+                            <div class="card" style="margin:0; border:1px solid #e5e7eb; box-shadow:none;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+                                    <div>
+                                        <h3 style="margin-bottom:8px;">{{ event.title }}</h3>
+
+                                        {% if event.description %}
+                                            <p class="subtitle" style="margin:0;">
+                                                {{ event.description }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">
+                                        View Event
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <h3 style="margin-bottom:8px;">No RSVP’d events yet</h3>
+                <p class="subtitle" style="margin-bottom:16px;">
+                    Once you RSVP to events, they’ll appear here in your calendar.
+                </p>
+                <a class="btn btn-primary" href="{% url 'profiles:member' %}">Browse CIOs</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

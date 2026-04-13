@@ -183,12 +183,25 @@ def exec_view(request):
             .order_by("user__last_name", "user__first_name", "user__username")
         )
 
+
+    if cio and cio.profile_picture:
+        cio.image_url = cio.profile_picture.url
+    else:
+        cio.image_url = None
+    
+    for item in cios:
+        if item.profile_picture:
+            item.image_url = item.profile_picture.url
+        else:
+            item.image_url = None
+
     return render(request, "profiles/exec.html", {
         "cios": cios,
         "cio": cio,
         "query": query,
         "memberships": memberships,
         "roster": roster,
+        "cio_image_url": cio.image_url,
     })
 
 @login_required
@@ -293,6 +306,10 @@ def cio_settings_view(request, cio_id):
             valid_statuses = {"public", "hidden"}
             if cio.status not in valid_statuses:
                 cio.status = "hidden"
+
+            uploaded_file = request.FILES.get("image_upload")
+            if uploaded_file:
+                    cio.profile_picture.save(uploaded_file.name, uploaded_file)
 
             cio.save()
             return redirect(f"{reverse('profiles:exec')}?cio={cio.id}")
@@ -533,3 +550,13 @@ def conversation_view(request, conversation_id):
             "other_user": other_user,
         },
     )
+
+@login_required
+def calendar_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    user_events = Event.objects.filter(attendees=request.user).order_by("date")
+    return render(request, "profiles/calendar.html", {
+        "events": user_events,
+    })

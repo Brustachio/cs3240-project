@@ -17,7 +17,7 @@
 
                     {% if cio %}
                         <div class="cio-header-with-img">
-                            {% if cio.image_url %}
+                            {% if cio.profile_picture and cio.profile_picture.name %}
                                 <img src="{{ cio.image_url }}" alt="{{ cio.name }}" class="avatar">
                             {% else %}
                                 <div class="avatar-placeholder">🏢</div>
@@ -83,7 +83,7 @@
                                         <tr>
                                             <td>
                                                 <div class="cio-org-row">
-                                                    {% if item.image_url %}
+                                                    {% if item.profile_picture and item.profile_picture.name %}
                                                         <img src="{{ item.image_url }}" alt="{{ item.name }}" class="avatar" style="width: 48px; height: 48px;">
                                                     {% else %}
                                                         <div class="avatar-placeholder" style="width: 48px; height: 48px; font-size: 1.2rem;">🏢</div>

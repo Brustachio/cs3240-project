@@ -12,7 +12,7 @@
                 <div class="alert">{{ error }}</div>
             {% endif %}
 
-            <form method="post" action="">
+            <form method="post" action="" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="save">
 
@@ -38,11 +38,10 @@
 
                 <div class="field">
                     <label for="image">Profile Picture</label>
-                    <input id="image" name="image" type="file" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    <input id="image" name="image_upload" type="file" accept="image/*">
                     <div class="hint">
-                        Profile image upload coming soon via Amazon S3 integration.
                         <br>
-                        Current image: {% if cio.image_url %}<a href="{{ cio.image_url }}" target="_blank" style="color: var(--primary);">View</a>{% else %}<em>None set</em>{% endif %}
+                        Current image: {% if cio.profile_picture %}<a href="{{ cio.profile_picture.url }}" target="_blank" style="color: var(--primary);">View</a>{% else %}<em>None set</em>{% endif %}
                     </div>
                 </div>
 
