@@ -11,6 +11,9 @@
                 <p class="subtitle">Start new conversations or continue existing ones.</p>
             </div>
             <div class="btn-row" style="margin-top:0;">
+                <a class="btn btn-secondary" href="{% url 'profiles:notifications' %}">
+                    Notifications{% if unread_notifications_count > 0 %} ({{ unread_notifications_count }}){% endif %}
+                </a>
                 <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
                 {% if request.user.profile.role == "cio" %}
                     <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>

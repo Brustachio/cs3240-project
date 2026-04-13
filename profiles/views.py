@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import CIO, CIORequest, Event, Membership, Profile, Conversation, Message
+from .models import CIO, CIORequest, Event, Membership, Profile, Conversation, Message,  Notification
 
 from django.contrib.auth.models import User
 from django.db.models import Count
@@ -699,6 +699,12 @@ def inbox_view(request):
     selected_messages = []
     if selected_conversation:
         selected_other_user = selected_conversation.users.exclude(id=request.user.id).first()
+        if selected_conversation:
+            Notification.objects.filter(
+                recipient=request.user,
+                conversation=selected_conversation,
+                is_read=False,
+        ).update(is_read=True)
         selected_other_user_avatar_url = get_user_avatar_url(selected_other_user) if selected_other_user else None
         selected_messages = selected_conversation.messages.select_related("sender").order_by("timestamp")
         last_message = selected_messages.last()
@@ -716,12 +722,24 @@ def inbox_view(request):
                 target_conversation = get_or_create_conversation(request.user, selected_new_user)
 
             if target_conversation:
-                Message.objects.create(
-                    conversation=target_conversation,
-                    sender=request.user,
-                    content=content,
-                )
-                return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
+                message = Message.objects.create(
+                conversation=target_conversation,
+                sender=request.user,
+                content=content,
+            )
+
+            recipient = target_conversation.users.exclude(id=request.user.id).first()
+            if recipient:
+                Notification.objects.create(
+                recipient=recipient,
+                sender=request.user,
+                conversation=target_conversation,
+                message=message,
+                notification_type="message",
+                text=f"{request.user.username} sent you a message",
+            )
+
+            return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
 
         return redirect(reverse('profiles:inbox'))
 
@@ -754,6 +772,52 @@ def start_chat_view(request, user_id):
     return redirect(f"{reverse('profiles:inbox')}?new_user={other_user.id}")
 
 @login_required
+def notifications_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related("sender", "conversation", "message")
+
+    return render(request, "profiles/notifications.html", {
+        "notifications": notifications,
+    })
+
+
+@login_required
+def open_notification_view(request, notification_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        recipient=request.user
+    )
+
+    notification.is_read = True
+    notification.save(update_fields=["is_read"])
+
+    if notification.conversation_id:
+        return redirect(f"{reverse('profiles:inbox')}?conversation={notification.conversation_id}")
+
+    return redirect("profiles:notifications")
+
+
+@login_required
+def mark_all_notifications_read(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return redirect("profiles:notifications")
+
+@login_required
 def calendar_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
@@ -763,6 +827,12 @@ def calendar_view(request):
     for event in user_events:
         event.calendar_day = event.date.date()
 
+    unread_notifications_count = Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).count()
+
     return render(request, "profiles/calendar.html", {
         "events": user_events,
+        "unread_notifications_count": unread_notifications_count,
     })

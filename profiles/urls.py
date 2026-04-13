@@ -30,4 +30,7 @@ urlpatterns = [
     path("cio/<int:cio_id>/event/<int:event_id>/", views.event_detail, name="event_detail"),
     path("cio/<int:cio_id>/event/<int:event_id>/rsvp/", views.rsvp_event, name="rsvp_event"),
     path('calendar/', views.calendar_view, name='calendar'),
+    path('notifications/', views.notifications_view, name='notifications'),
+    path('notifications/<int:notification_id>/open/', views.open_notification_view, name='open_notification'),
+    path('notifications/read-all/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
 ]

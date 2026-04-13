@@ -1,0 +1,48 @@
+{% extends "profiles/base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <section class="card">
+        <div class="header">
+            <div>
+                <h1>Notifications</h1>
+                <p class="subtitle">Your recent message notifications.</p>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+                <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Back to Messages</a>
+                {% if notifications %}
+                    <a class="btn btn-primary" href="{% url 'profiles:mark_all_notifications_read' %}">Mark All Read</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top: 1rem;">
+        {% if notifications %}
+            <div class="chat-list">
+                {% for notification in notifications %}
+                    <a class="chat-user-card" href="{% url 'profiles:open_notification' notification.id %}">
+                        <div>
+                            <div class="chat-user-name">
+                                {{ notification.text }}
+                                {% if not notification.is_read %}
+                                    <span class="chip chip-new" style="margin-left: 0.4rem;">New</span>
+                                {% endif %}
+                            </div>
+                            <div class="chat-user-meta">
+                                From {{ notification.sender.get_full_name|default:notification.sender.username }}
+                                • {{ notification.created_at|date:"M d, g:i A" }}
+                            </div>
+                        </div>
+                        <span class="chip">Open</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="chat-empty">No notifications yet.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
