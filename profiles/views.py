@@ -173,6 +173,17 @@ def approve_cio_request(request, cio_request_id):
 
 
 @login_required
+def cio_request_detail(request, cio_request_id):
+    if request.user.profile.role != 'admin':
+        return redirect('profiles:profile')
+
+    cio_request = get_object_or_404(CIORequest.objects.select_related("user"), id=cio_request_id)
+    return render(request, "profiles/cio_request_detail.html", {
+        "cio_request": cio_request,
+    })
+
+
+@login_required
 def reject_cio_request(request, cio_request_id):
     if request.user.profile.role != 'admin':
         return redirect('profiles:profile')

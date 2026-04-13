@@ -17,6 +17,7 @@ urlpatterns = [
     path('membership/<int:membership_id>/approve/', views.approve_membership, name='approve_membership'),
     path('membership/<int:membership_id>/reject/', views.reject_membership, name='reject_membership'),
     path('cio/request/', views.request_cio_role, name='request_cio_role'),
+    path('cio-request/<int:cio_request_id>/', views.cio_request_detail, name='cio_request_detail'),
     path('cio-request/<int:cio_request_id>/approve/', views.approve_cio_request, name='approve_cio_request'),
     path('cio-request/<int:cio_request_id>/reject/', views.reject_cio_request, name='reject_cio_request'),
     path('cio/create/', views.create_cio, name='create_cio'),

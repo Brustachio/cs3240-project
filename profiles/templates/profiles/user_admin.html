@@ -4,6 +4,67 @@
 
 {% block content %}
 <div class="container">
+  <style>
+    .role-update-form {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      margin: 0;
+    }
+
+    .role-update-form select {
+      flex: 0 0 180px;
+      max-width: 180px;
+      font: inherit;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+
+    .role-update-form .btn {
+      margin-left: auto;
+      min-width: 104px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .cio-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(88px, 1fr));
+      gap: 0.45rem;
+      max-width: 220px;
+      margin-left: auto;
+    }
+
+    .cio-actions form {
+      margin: 0;
+    }
+
+    .cio-actions .full-row {
+      grid-column: 1 / -1;
+    }
+
+    .cio-actions .btn {
+      width: 100%;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+      padding: 0.52rem 0.75rem;
+    }
+  </style>
+
   <section class="card">
     <div class="header">
       <div>
@@ -33,14 +94,14 @@
                 {% if user.profile.role == 'admin' %}
                   <span class="hint">Locked (administrator)</span>
                 {% else %}
-                  <form method="POST" style="display:flex; gap:1rem; align-items:center; justify-content:space-between; width:100%; margin:0;">
+                  <form method="POST" class="role-update-form">
                     {% csrf_token %}
                     <input type="hidden" name="user_id" value="{{ user.id }}">
-                    <select name="role" style="max-width: 170px; flex: 0 0 170px;">
+                    <select name="role">
                       <option value="member" {% if user.profile.role == 'member' %}selected{% endif %}>Member</option>
                       <option value="cio" {% if user.profile.role == 'cio' %}selected{% endif %}>CIO</option>
                     </select>
-                    <button class="btn btn-primary" type="submit" style="margin-left:auto;">Update</button>
+                    <button class="btn btn-primary" type="submit">Update</button>
                   </form>
                 {% endif %}
               </td>
@@ -74,12 +135,13 @@
                   <td>{{ cio_request.created_at|date:"M d, Y" }}</td>
                   <td>{{ cio_request.application_text|default:"-"|truncatechars:90 }}</td>
                   <td>
-                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:flex-end;">
-                      <form method="post" action="{% url 'profiles:approve_cio_request' cio_request.id %}" style="margin:0;">
+                    <div class="cio-actions">
+                      <a class="btn btn-secondary" href="{% url 'profiles:cio_request_detail' cio_request.id %}">View</a>
+                      <form method="post" action="{% url 'profiles:approve_cio_request' cio_request.id %}">
                         {% csrf_token %}
                         <button class="btn btn-primary" type="submit">Approve</button>
                       </form>
-                      <form method="post" action="{% url 'profiles:reject_cio_request' cio_request.id %}" style="margin:0;">
+                      <form method="post" action="{% url 'profiles:reject_cio_request' cio_request.id %}" class="full-row">
                         {% csrf_token %}
                         <button class="btn btn-danger" type="submit">Reject</button>
                       </form>
