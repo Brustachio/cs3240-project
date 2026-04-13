@@ -73,10 +73,10 @@ def user_admin_dashboard(request):
         user_id = request.POST.get("user_id")
         new_role = request.POST.get("role")
 
-        if new_role in ["member","cio"]:
-            user = User.objects.get(id=user_id)
-            user.profile.role = new_role
-            user.profile.save()
+        target_user = User.objects.filter(id=user_id).first()
+        if target_user and target_user.profile.role != "admin" and new_role in ["member", "cio"]:
+            target_user.profile.role = new_role
+            target_user.profile.save()
     
     return render(request, "profiles/user_admin.html",{
         "users": users
@@ -169,7 +169,7 @@ def exec_view(request):
 
     if cio and cio.profile_picture:
         cio.image_url = cio.profile_picture.url
-    else:
+    elif cio:
         cio.image_url = None
     
     for item in cios:
@@ -184,7 +184,7 @@ def exec_view(request):
         "query": query,
         "memberships": memberships,
         "roster": roster,
-        "cio_image_url": cio.image_url,
+        "cio_image_url": cio.image_url if cio else None,
     })
 
 @login_required
@@ -451,9 +451,6 @@ def rsvp_event(request, cio_id, event_id):
     return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
 
 def get_or_create_conversation(user1, user2):
-    if request.user.profile.role == 'admin':
-        return redirect('profiles:user_admin_dashboard')
-    
     conversations = (
         Conversation.objects.annotate(num_users=Count("users"))
         .filter(num_users=2, users=user1)

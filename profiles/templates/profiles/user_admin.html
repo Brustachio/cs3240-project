@@ -12,11 +12,14 @@
 
   <input type="hidden" name="user_id" value="{{ user.id }}">
 
-  <select name="role">
-    <option value="member">Member</option>
-    <option value="cio">CIO</option>
-  </select>
-
-  <button type="submit">Update</button>
+  {% if user.profile.role == 'admin' %}
+    <span>Locked (administrator)</span>
+  {% else %}
+    <select name="role">
+      <option value="member" {% if user.profile.role == 'member' %}selected{% endif %}>Member</option>
+      <option value="cio" {% if user.profile.role == 'cio' %}selected{% endif %}>CIO</option>
+    </select>
+    <button type="submit">Update</button>
+  {% endif %}
 </form>
 {% endfor %}
