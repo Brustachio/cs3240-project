@@ -20,7 +20,7 @@
             <th>Username</th>
             <th>Email</th>
             <th>Current Role</th>
-            <th>Change Role</th>
+            <th style="width: 34%;">Change Role & Action</th>
           </tr>
         </thead>
         <tbody>
@@ -29,18 +29,18 @@
               <td>{{ user.username }}</td>
               <td>{{ user.email|default:"-" }}</td>
               <td>{{ user.profile.get_role_display|default:user.profile.role }}</td>
-              <td>
+              <td style="width: 34%;">
                 {% if user.profile.role == 'admin' %}
                   <span class="hint">Locked (administrator)</span>
                 {% else %}
-                  <form method="POST" style="display:flex; gap:0.5rem; align-items:center; margin:0;">
+                  <form method="POST" style="display:flex; gap:1rem; align-items:center; justify-content:space-between; width:100%; margin:0;">
                     {% csrf_token %}
                     <input type="hidden" name="user_id" value="{{ user.id }}">
-                    <select name="role" style="max-width: 170px;">
+                    <select name="role" style="max-width: 170px; flex: 0 0 170px;">
                       <option value="member" {% if user.profile.role == 'member' %}selected{% endif %}>Member</option>
                       <option value="cio" {% if user.profile.role == 'cio' %}selected{% endif %}>CIO</option>
                     </select>
-                    <button class="btn btn-primary" type="submit">Update</button>
+                    <button class="btn btn-primary" type="submit" style="margin-left:auto;">Update</button>
                   </form>
                 {% endif %}
               </td>
@@ -50,8 +50,52 @@
       </table>
     </div>
 
+    <section class="card" style="margin-top:1rem;">
+      <h3>CIO Requests</h3>
+      <p class="subtitle">Members asking to be promoted to CIO.</p>
+
+      {% if cio_requests %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Requested</th>
+                <th>Application</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cio_request in cio_requests %}
+                <tr>
+                  <td>{{ cio_request.user.get_full_name|default:cio_request.user.username }}</td>
+                  <td>{{ cio_request.user.email|default:"-" }}</td>
+                  <td>{{ cio_request.created_at|date:"M d, Y" }}</td>
+                  <td>{{ cio_request.application_text|default:"-"|truncatechars:90 }}</td>
+                  <td>
+                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:flex-end;">
+                      <form method="post" action="{% url 'profiles:approve_cio_request' cio_request.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button class="btn btn-primary" type="submit">Approve</button>
+                      </form>
+                      <form method="post" action="{% url 'profiles:reject_cio_request' cio_request.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button class="btn btn-danger" type="submit">Reject</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">No pending CIO requests right now.</div>
+      {% endif %}
+    </section>
+
     <div class="btn-row">
-      <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Profile Redirect Check</a>
       <form method="POST" action="{% url 'profiles:logout' %}" style="margin:0;">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">

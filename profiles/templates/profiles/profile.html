@@ -50,26 +50,20 @@
             <h3>Profile Picture Framework</h3>
             <p class="subtitle">Your Google profile picture is used by default. You can upload your own profile picture instead.</p>
 
-                <form method ="post" enctype="multipart/form-data" action="">
+                <form method="post" enctype="multipart/form-data" action="">
                     {% csrf_token %}
-                    <input type="hidden" name="action" value="upload_profile_picture">
                     <div class="field">
                         <label for="image_upload">Profile Image Upload</label>
                         <input id="image_upload" name="image_upload" type="file" accept="image/*">
                         <div class="hint">Upload an image from your computer.</div>
                     </div>
-                <div class="btn-row">
-                    <button class="btn btn-primary" type="submit">Upload Photo</button>
-                </div>
-            </form>
-
-            {% if has_custom_profile_image and google_picture_url %}
-                <form method="post" action="" style="margin-top: 0.65rem;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="use_google_image">
-                    <button class="btn btn-secondary" type="submit">Use Google Profile Photo Instead</button>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" type="submit" name="action" value="upload_profile_picture">Upload Photo</button>
+                        {% if has_custom_profile_image and google_picture_url %}
+                            <button class="btn btn-secondary" type="submit" name="action" value="use_google_image">Use Google Profile Photo Instead</button>
+                        {% endif %}
+                    </div>
                 </form>
-            {% endif %}
         </section>
 
         <section class="card">
@@ -78,6 +72,7 @@
 
                 {% if profile.role == "member" %}
                     <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Go to Member Dashboard</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:request_cio_role' %}">Apply to Become a CIO</a>
                 {% endif %}
 
                 {% if profile.role == "cio" %}

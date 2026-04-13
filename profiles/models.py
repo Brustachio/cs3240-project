@@ -55,6 +55,23 @@ class Membership(models.Model):
 
     def __str__(self):
         return f"{self.user.username} -> {self.cio.name} ({self.status})"
+
+
+class CIORequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cio_requests')
+    application_text = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.user.username} -> CIO ({self.status})"
     
 
 class Event(models.Model):

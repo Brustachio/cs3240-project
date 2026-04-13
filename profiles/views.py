@@ -3,8 +3,9 @@ from datetime import datetime
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
-from .models import CIO, Event, Membership, Profile, Conversation, Message
+from .models import CIO, CIORequest, Event, Membership, Profile, Conversation, Message
 
 from django.contrib.auth.models import User
 from django.db.models import Count
@@ -82,6 +83,7 @@ def user_admin_dashboard(request):
         return redirect("profiles:profile")
     
     users = User.objects.all()
+    cio_requests = CIORequest.objects.filter(status="pending").select_related("user").order_by("created_at")
 
     if request.method == "POST":
         user_id = request.POST.get("user_id")
@@ -93,7 +95,8 @@ def user_admin_dashboard(request):
             target_user.profile.save()
     
     return render(request, "profiles/user_admin.html",{
-        "users": users
+        "users": users,
+        "cio_requests": cio_requests,
     })
 
 @login_required
@@ -111,6 +114,7 @@ def member_view(request):
 
     memberships = Membership.objects.filter(user=request.user)
     membership_map = {m.cio_id: m.status for m in memberships}
+    cio_request = CIORequest.objects.filter(user=request.user).order_by("-created_at").first()
 
     for cio in cios:
         cio.user_status = membership_map.get(cio.id)
@@ -118,7 +122,70 @@ def member_view(request):
     return render(request, "profiles/member.html", {
         'cios': cios,
         'query': query,
+        'cio_request': cio_request,
     })
+
+
+@login_required
+def request_cio_role(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    if request.user.profile.role != "member":
+        return redirect("profiles:profile")
+
+    if request.method == "POST":
+        application_text = request.POST.get("application_text", "").strip()
+        cio_request, _ = CIORequest.objects.get_or_create(
+            user=request.user,
+            defaults={"status": "pending", "application_text": application_text},
+        )
+        if cio_request.status != "approved":
+            cio_request.status = "pending"
+            cio_request.application_text = application_text
+            cio_request.reviewed_at = None
+            cio_request.save(update_fields=["status", "application_text", "reviewed_at"])
+
+    cio_request = CIORequest.objects.filter(user=request.user).order_by("-created_at").first()
+    return render(request, "profiles/request_cio_role.html", {
+        "cio_request": cio_request,
+    })
+
+
+@login_required
+def approve_cio_request(request, cio_request_id):
+    if request.user.profile.role != 'admin':
+        return redirect('profiles:profile')
+
+    if request.method != "POST":
+        return redirect("profiles:user_admin_dashboard")
+
+    cio_request = get_object_or_404(CIORequest, id=cio_request_id)
+    cio_request.status = "approved"
+    cio_request.reviewed_at = timezone.now()
+    cio_request.save(update_fields=["status", "reviewed_at"])
+
+    profile = cio_request.user.profile
+    profile.role = "cio"
+    profile.save(update_fields=["role"])
+
+    return redirect("profiles:user_admin_dashboard")
+
+
+@login_required
+def reject_cio_request(request, cio_request_id):
+    if request.user.profile.role != 'admin':
+        return redirect('profiles:profile')
+
+    if request.method != "POST":
+        return redirect("profiles:user_admin_dashboard")
+
+    cio_request = get_object_or_404(CIORequest, id=cio_request_id)
+    cio_request.status = "rejected"
+    cio_request.reviewed_at = timezone.now()
+    cio_request.save(update_fields=["status", "reviewed_at"])
+
+    return redirect("profiles:user_admin_dashboard")
 
 @login_required
 def request_join(request, cio_id):

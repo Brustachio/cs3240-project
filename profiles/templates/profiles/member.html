@@ -86,6 +86,11 @@
                             <div class="action-sub">Check and reply to your messages.</div>
                         </a>
 
+                        <a class="action-link" href="{% url 'profiles:request_cio_role' %}" aria-label="Apply to Become a CIO">
+                            <div class="action-title">Apply to Become a CIO</div>
+                            <div class="action-sub">Submit an application for admin review.</div>
+                        </a>
+
                         <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="View Your Calendar">
                             <div class="action-title">View My Calendar</div>
                             <div class="action-sub">See all upcoming events and meetings.</div>
@@ -96,6 +101,11 @@
                 <section class="card">
                     <h3>Account</h3>
                     <p class="subtitle">Manage your profile and preferences.</p>
+                    {% if cio_request and cio_request.status == 'pending' %}
+                        <div class="empty" style="margin-bottom:0.85rem;">Your CIO request is pending review.</div>
+                    {% elif cio_request and cio_request.status == 'rejected' %}
+                        <div class="empty" style="margin-bottom:0.85rem;">Your CIO request was rejected. You can submit another request.</div>
+                    {% endif %}
                     <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Edit Profile</a>
                 </section>
             </aside>
