@@ -86,14 +86,20 @@
                             <div class="action-sub">Check and reply to your messages.</div>
                         </a>
 
+                        <a class="action-link" href="{% url 'profiles:notifications' %}">
+                            <div class="action-title">Notifications</div>
+                            <div class="action-sub">View your recent message alerts.</div>
+                        </a>
+
                         <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="View Your Calendar">
                             <div class="action-title">View My Calendar</div>
                             <div class="action-sub">See all upcoming events and meetings.</div>
                         </a>
-                    </div>
-                </section>
 
-                <section class="card">
+                        <div class="card">
+   
+
+        
                     <h3>Account</h3>
                     <p class="subtitle">Manage your profile and preferences.</p>
                     {% if cio_request and cio_request.status == 'pending' %}
