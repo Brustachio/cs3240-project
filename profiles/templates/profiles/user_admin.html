@@ -1,25 +1,63 @@
-<form method="POST" action="{% url 'profiles:logout' %}">
-  {% csrf_token %}
-  <button type="submit">Logout</button>
-</form>
+{% extends "profiles/base.html" %}
 
-<h2>User Management</h2>
+{% block title %}User Admin Dashboard{% endblock %}
 
-{% for user in users %}
-<form method="POST">
-  {% csrf_token %}
-  {{ user.username }} - {{ user.profile.role }}
+{% block content %}
+<div class="container">
+  <section class="card">
+    <div class="header">
+      <div>
+        <h1>User Administration</h1>
+        <p class="subtitle">Manage role assignments for non-administrator users.</p>
+      </div>
+      <span class="badge">User Administrator</span>
+    </div>
 
-  <input type="hidden" name="user_id" value="{{ user.id }}">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Current Role</th>
+            <th>Change Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email|default:"-" }}</td>
+              <td>{{ user.profile.get_role_display|default:user.profile.role }}</td>
+              <td>
+                {% if user.profile.role == 'admin' %}
+                  <span class="hint">Locked (administrator)</span>
+                {% else %}
+                  <form method="POST" style="display:flex; gap:0.5rem; align-items:center; margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <select name="role" style="max-width: 170px;">
+                      <option value="member" {% if user.profile.role == 'member' %}selected{% endif %}>Member</option>
+                      <option value="cio" {% if user.profile.role == 'cio' %}selected{% endif %}>CIO</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">Update</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  {% if user.profile.role == 'admin' %}
-    <span>Locked (administrator)</span>
-  {% else %}
-    <select name="role">
-      <option value="member" {% if user.profile.role == 'member' %}selected{% endif %}>Member</option>
-      <option value="cio" {% if user.profile.role == 'cio' %}selected{% endif %}>CIO</option>
-    </select>
-    <button type="submit">Update</button>
-  {% endif %}
-</form>
-{% endfor %}
+    <div class="btn-row">
+      <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Profile Redirect Check</a>
+      <form method="POST" action="{% url 'profiles:logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn-danger" type="submit">Log Out</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

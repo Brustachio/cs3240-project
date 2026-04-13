@@ -6,18 +6,19 @@
 <div class="container-narrow">
 
     <section class="card">
-        <h1>{{ event.title }}</h1>
-        <p class="subtitle">{{ event.date|date:"M d, Y • g:i A" }}</p>
-
-        {% if event.image %}
-        <img src="{{ event.image.url }}" class="event-image">
-        {% endif %}
+        <div class="header">
+            <div>
+                <h1>{{ event.title }}</h1>
+                <p class="subtitle">{{ event.date|date:"M d, Y • g:i A" }}</p>
+            </div>
+            <span class="badge">{{ event.cio.name }}</span>
+        </div>
 
         <div class="meta-grid">
             <div class="meta-item">
                 <div class="meta-label">Hosted By</div>
                 <div class="meta-value">
-                    {{ event.host.get_full_name|default:event.host.username }}
+                    {{ event.cio.name }}
                 </div>
             </div>
 
@@ -38,6 +39,10 @@
                     {% if is_attending %}Cancel RSVP{% else %}RSVP{% endif %}
                 </button>
             </form>
+
+            {% if can_manage_event %}
+                <a class="btn btn-secondary" href="{% url 'profiles:edit_event' cio.id event.id %}">Edit Event</a>
+            {% endif %}
 
             <a class="btn btn-secondary"
                href="{% url 'profiles:cio_detail' cio.id %}">

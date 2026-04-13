@@ -30,7 +30,7 @@
 
                 <div class="field">
                     <label for="host">Host</label>
-                    <input id="host" name="host" type="text" value="{{ request.user.username }}" readonly>
+                    <input id="host" name="host" type="text" value="{{ cio.name }}" readonly>
                 </div>
 
                 <div class="field">
@@ -43,11 +43,11 @@
                 </div>
 
                 <div class="field">
-                    <label for="date">Event Date</label>
+                    <label for="date">Event Date and Time</label>
                     <input
                         id="date"
                         name="date"
-                        type="date"
+                        type="datetime-local"
                         value="{{ request.POST.date|default:'' }}"
                         required
                     >

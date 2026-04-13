@@ -9,6 +9,20 @@ from .models import CIO, Event, Membership, Profile, Conversation, Message
 from django.contrib.auth.models import User
 from django.db.models import Count
 
+
+def parse_event_datetime(raw_date):
+    """Support both datetime-local and date-only HTML inputs."""
+    if not raw_date:
+        return None
+
+    try:
+        return datetime.fromisoformat(raw_date)
+    except ValueError:
+        try:
+            return datetime.fromisoformat(f"{raw_date}T00:00")
+        except ValueError:
+            return None
+
 @login_required
 def profile_view(request):
     if request.user.profile.role == 'admin':
@@ -197,6 +211,9 @@ def approve_membership(request, membership_id):
     if membership.cio.created_by != request.user:
         return redirect("profiles:profile")
 
+    if request.method != "POST":
+        return redirect("profiles:exec")
+
     membership.status = "approved"
     membership.save()
 
@@ -212,6 +229,9 @@ def reject_membership(request, membership_id):
 
     if membership.cio.created_by != request.user:
         return redirect("profiles:profile")
+
+    if request.method != "POST":
+        return redirect("profiles:exec")
 
     membership.status = "rejected"
     membership.save()
@@ -360,7 +380,16 @@ def create_event(request, cio_id):
                 },
             )
 
-        event_date = datetime.fromisoformat(date)
+        event_date = parse_event_datetime(date)
+        if not event_date:
+            return render(
+                request,
+                "profiles/create_event.html",
+                {
+                    "cio": cio,
+                    "error": "Please provide a valid date and time.",
+                },
+            )
 
         Event.objects.create(
             title=title,
@@ -403,7 +432,17 @@ def edit_event(request, cio_id, event_id):
                 },
             )
         event.host = request.user
-        event_date = datetime.fromisoformat(date)
+        event_date = parse_event_datetime(date)
+        if not event_date:
+            return render(
+                request,
+                "profiles/edit_event.html",
+                {
+                    "cio": cio,
+                    "event": event,
+                    "error": "Please provide a valid date and time.",
+                },
+            )
         event.title = title
         event.description = description
         event.date = event_date
@@ -426,6 +465,7 @@ def event_detail(request, cio_id, event_id):
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
     is_attending = request.user in event.attendees.all()
+    can_manage_event = request.user.profile.role == "cio" and request.user == cio.created_by
 
     return render(
         request,
@@ -434,6 +474,7 @@ def event_detail(request, cio_id, event_id):
             "cio": cio,
             "event": event,
             "is_attending": is_attending,
+            "can_manage_event": can_manage_event,
         },
     )
 
@@ -537,6 +578,10 @@ def calendar_view(request):
         return redirect('profiles:user_admin_dashboard')
 
     user_events = Event.objects.filter(attendees=request.user).order_by("date")
+
+    for event in user_events:
+        event.calendar_day = event.date.date()
+
     return render(request, "profiles/calendar.html", {
         "events": user_events,
     })

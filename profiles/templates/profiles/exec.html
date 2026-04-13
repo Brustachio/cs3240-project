@@ -132,9 +132,16 @@
                                             <td>{{ m.user.get_full_name|default:m.user.username }}</td>
                                             <td>{{ m.cio.name }}</td>
                                             <td>
-                                                <a href="{% url 'profiles:approve_membership' m.id %}">Approve</a>
-                                                |
-                                                <a href="{% url 'profiles:reject_membership' m.id %}">Reject</a>
+                                                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                                                    <form method="post" action="{% url 'profiles:approve_membership' m.id %}" style="margin:0;">
+                                                        {% csrf_token %}
+                                                        <button class="btn btn-primary" type="submit">Approve</button>
+                                                    </form>
+                                                    <form method="post" action="{% url 'profiles:reject_membership' m.id %}" style="margin:0;">
+                                                        {% csrf_token %}
+                                                        <button class="btn btn-danger" type="submit">Reject</button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -212,7 +219,7 @@
                 <section class="card">
                     <h3>Session</h3>
                     <p class="subtitle">Sign out when you are done managing your CIO hub.</p>
-                    <a class="btn btn-danger" href="{% url 'account_logout' %}">Log Out</a>
+                    <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>
                 </section>
             </aside>
         </div>

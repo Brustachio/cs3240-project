@@ -51,6 +51,9 @@
                                 <th>Title</th>
                                 <th>Description</th>
                                 <th>Date</th>
+                                {% if can_manage_cio %}
+                                    <th>Actions</th>
+                                {% endif %}
                             </tr>
                         </thead>
                         <tbody>
@@ -62,11 +65,11 @@
                                         </a>
                                     </td>
                                     <td>{{ event.description|default:"-" }}</td>
-                                    <td>{{ event.date|date:"M d, Y" }}</td>
+                                    <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
 
                                     {% if can_manage_cio %}
                                         <td>
-                                            <a class="btn btn-sm btn-secondary"
+                                            <a class="btn btn-secondary"
                                                href="{% url 'profiles:edit_event' cio.id event.id %}">
                                                 Edit
                                             </a>

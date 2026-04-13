@@ -16,23 +16,25 @@
 
     <section class="card">
         {% if events %}
-            {% regroup events by date as grouped_events %}
+            {% regroup events by calendar_day as grouped_events %}
 
             {% for group in grouped_events %}
-                <div style="margin-bottom: 28px;">
-                    <h2 style="margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;">
+                <div style="margin-bottom: 1.4rem;">
+                    <h2 style="margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e5e7eb;">
                         {{ group.grouper|date:"l, M d, Y" }}
                     </h2>
 
-                    <div style="display:grid; gap:16px;">
+                    <div style="display:grid; gap:0.9rem;">
                         {% for event in group.list %}
                             <div class="card" style="margin:0; border:1px solid #e5e7eb; box-shadow:none;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
                                     <div>
-                                        <h3 style="margin-bottom:8px;">{{ event.title }}</h3>
+                                        <div class="badge" style="margin-bottom:0.5rem;">{{ event.cio.name }}</div>
+                                        <h3 style="margin-bottom:0.45rem;">{{ event.title }}</h3>
+                                        <div class="subtitle" style="margin:0 0 0.35rem;">{{ event.date|date:"g:i A" }}</div>
 
                                         {% if event.description %}
-                                            <p class="subtitle" style="margin:0;">
+                                            <p class="subtitle" style="margin:0; max-width: 56rem;">
                                                 {{ event.description }}
                                             </p>
                                         {% endif %}

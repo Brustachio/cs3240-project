@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
-from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -170,19 +169,6 @@ AWS_STORAGE_BUCKET_NAME = aws_s3_bucket_name
 AWS_S3_BUCKET_NAME = aws_s3_bucket_name
 AWS_LOCATION = 'media'
 AWS_QUERYSTRING_AUTH = False
-
-required_aws_settings = {
-    'AWS_ACCESS_KEY_ID': AWS_ACCESS_KEY_ID,
-    'AWS_SECRET_ACCESS_KEY': AWS_SECRET_ACCESS_KEY,
-    'AWS_REGION': AWS_REGION,
-    'AWS_S3_BUCKET_NAME': AWS_S3_BUCKET_NAME,
-}
-missing_aws_settings = [key for key, value in required_aws_settings.items() if not value]
-if missing_aws_settings:
-    raise ImproperlyConfigured(
-        f"Missing required AWS S3 settings: {', '.join(missing_aws_settings)}"
-    )
-
 AWS_S3_REGION_NAME = AWS_REGION
 AWS_S3_CUSTOM_DOMAIN = f'{AWS_S3_BUCKET_NAME}.s3.amazonaws.com'
 AWS_S3_OBJECT_PARAMETERS = {

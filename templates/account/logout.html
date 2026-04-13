@@ -147,7 +147,7 @@
 
                 <div class="auth-actions">
                     <button class="auth-btn auth-btn-danger" type="submit">Yes, Sign Out</button>
-                    <a class="auth-btn auth-btn-secondary" href="{% url 'profiles:profile' %}">Cancel</a>
+                    <a class="auth-btn auth-btn-secondary" href="{% if redirect_field_value %}{{ redirect_field_value }}{% else %}{% url 'profiles:profile' %}{% endif %}">Cancel</a>
                 </div>
             </form>
         </section>

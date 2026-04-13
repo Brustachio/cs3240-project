@@ -20,6 +20,7 @@ from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/3rdparty/login/cancelled/', RedirectView.as_view(url='/accounts/login/', permanent=False)),
     path('accounts/', include('allauth.urls')),
     path('profile/', include('profiles.urls')),
     path('', RedirectView.as_view(url='/profile/', permanent=False)),
