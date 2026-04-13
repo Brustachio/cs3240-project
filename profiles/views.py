@@ -481,6 +481,31 @@ def create_event(request, cio_id):
 
     return render(request, "profiles/create_event.html", {"cio": cio})
 
+
+def user_can_access_cio_events(user, cio):
+    """Allow CIO owners and approved members; public CIOs are visible to all logged-in users."""
+    if user.profile.role == "cio" and user == cio.created_by:
+        return True
+
+    if cio.status == "public":
+        return True
+
+    return Membership.objects.filter(
+        user=user,
+        cio=cio,
+        status="approved",
+    ).exists()
+
+
+def redirect_forbidden_cio_access(user):
+    if user.profile.role == "member":
+        return redirect("profiles:member")
+    if user.profile.role == "cio":
+        return redirect("profiles:exec")
+    return redirect("profiles:profile")
+
+
+@login_required
 def edit_event(request, cio_id, event_id):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
@@ -535,11 +560,16 @@ def edit_event(request, cio_id, event_id):
         },
     )
 
+
+@login_required
 def event_detail(request, cio_id, event_id):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
     
     cio = get_object_or_404(CIO, id=cio_id)
+    if not user_can_access_cio_events(request.user, cio):
+        return redirect_forbidden_cio_access(request.user)
+
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
     is_attending = request.user in event.attendees.all()
@@ -556,9 +586,18 @@ def event_detail(request, cio_id, event_id):
         },
     )
 
+
+@login_required
 def rsvp_event(request, cio_id, event_id):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
+
+    if request.method != "POST":
+        return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
+
+    cio = get_object_or_404(CIO, id=cio_id)
+    if not user_can_access_cio_events(request.user, cio):
+        return redirect_forbidden_cio_access(request.user)
     
     event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
 
