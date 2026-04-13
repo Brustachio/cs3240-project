@@ -12,7 +12,11 @@
             </div>
             <div class="btn-row" style="margin-top:0;">
                 <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
-                <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>
+                {% if request.user.profile.role == "cio" %}
+                    <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                {% endif %}
             </div>
         </div>
     </section>

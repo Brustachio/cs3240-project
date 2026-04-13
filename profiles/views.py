@@ -57,7 +57,6 @@ def profile_view(request):
 
     if profile.profile_picture:
         profile_picture_url = profile.profile_picture.url
-        print("PROFILE PIC URL:", profile_picture_url)
         has_custom_profile_image = True
     else:
         profile_picture_url = google_picture_url

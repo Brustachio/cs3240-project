@@ -198,14 +198,21 @@
                             <div class="action-sub">Open the merged chat screen and reply to members.</div>
                         </a>
 
-                        <a class="action-link" href="#" aria-label="Manage Files module placeholder">
-                            <div class="action-title">Manage Files (S3)</div>
-                            <div class="action-sub">Upload and organize CIO documents.</div>
-                        </a>
+                        {% if cio %}
+                            <a class="action-link" href="{% url 'profiles:cio_settings' cio.id %}" aria-label="Open CIO Settings">
+                                <div class="action-title">CIO Settings</div>
+                                <div class="action-sub">Update CIO details, status, and profile picture.</div>
+                            </a>
+                        {% else %}
+                            <a class="action-link" href="{% url 'profiles:cio_settings_redirect' %}" aria-label="Open CIO Settings">
+                                <div class="action-title">CIO Settings</div>
+                                <div class="action-sub">Open your most recent CIO settings page.</div>
+                            </a>
+                        {% endif %}
 
-                        <a class="action-link" href="#" aria-label="Announcements module placeholder">
-                            <div class="action-title">Send Announcements/Messages</div>
-                            <div class="action-sub">Broadcast updates to members quickly.</div>
+                        <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="Open My Calendar">
+                            <div class="action-title">My Calendar</div>
+                            <div class="action-sub">Review events you have RSVP’d to across organizations.</div>
                         </a>
 
                         {% if cio %}
