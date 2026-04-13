@@ -33,7 +33,7 @@ class CIO(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='hidden')
-    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="S3 URL for CIO profile image. Set by S3 integration.")
+    profile_picture = models.ImageField(upload_to='cio_pictures/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cios')
 
