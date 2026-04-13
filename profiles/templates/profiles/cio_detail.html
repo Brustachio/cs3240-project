@@ -1,0 +1,88 @@
+{% extends "profiles/base.html" %}
+
+{% block title %}{{ cio.name }} - CIO Details{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <section class="card">
+            <div class="header">
+                <div>
+                    <h1>{{ cio.name }}</h1>
+                    <p class="subtitle">{{ cio.description|default:"No description provided yet." }}</p>
+                </div>
+                <span class="badge {% if cio.status == 'public' %}status-public{% endif %}">{{ cio.get_status_display }}</span>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <div class="meta-label">Created On</div>
+                    <div class="meta-value">{{ cio.created_at|date:"M d, Y" }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Executive Owner</div>
+                    <div class="meta-value">{{ cio.created_by.get_full_name|default:cio.created_by.username }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Total Events</div>
+                    <div class="meta-value">{{ events|length }}</div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                {% if can_manage_cio %}
+                    <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}">Create Event</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Events</h3>
+            <p class="subtitle">Upcoming and scheduled activities for this CIO.</p>
+
+            {% if events %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
+                                            <strong>{{ event.title }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>{{ event.description|default:"-" }}</td>
+                                    <td>{{ event.date|date:"M d, Y" }}</td>
+
+                                    {% if can_manage_cio %}
+                                        <td>
+                                            <a class="btn btn-sm btn-secondary"
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
+                                                Edit
+                                            </a>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">
+                    No events published yet.
+                    {% if can_manage_cio %} Use Create Event to add the first one.{% endif %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

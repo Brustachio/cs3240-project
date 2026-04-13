@@ -1,37 +1,562 @@
-from django.shortcuts import render, redirect
+from datetime import datetime
+
 from django.contrib.auth.decorators import login_required
-from .models import Profile
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from .models import CIO, Event, Membership, Profile, Conversation, Message
+
+from django.contrib.auth.models import User
+from django.db.models import Count
 
 @login_required
 def profile_view(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    profile = request.user.profile
 
-    # If user has not chosen a role yet
+    if request.method == "POST":
+        action = request.POST.get("action")
+        
+        if action == "use_google_image":
+            profile.profile_picture = None
+            profile.save()
+            return redirect(f"{reverse('profiles:profile')}?updated=1")
+        
+        if action == "upload_profile_picture":
+            uploaded_file = request.FILES.get("image_upload")
+            if uploaded_file:
+                profile.profile_picture.save(uploaded_file.name, uploaded_file)
+                profile.save()
+            return redirect(f"{reverse('profiles:profile')}?updated=1")
+        
     if not profile.role:
-        return redirect('/profile/choose-role/')
-    return render(request, 'profiles/profile.html', {'profile': profile})
+        return redirect("profiles:choose_role")
+    
+    google_picture_url = None
+    google_account = request.user.socialaccount_set.filter(provider="google").first()
+    if google_account:
+        google_picture_url = google_account.extra_data.get("picture")
+
+    if profile.profile_picture:
+        profile_picture_url = profile.profile_picture.url
+        print("PROFILE PIC URL:", profile_picture_url)
+        has_custom_profile_image = True
+    else:
+        profile_picture_url = google_picture_url
+        has_custom_profile_image = False
+    
+    return render(
+        request,
+        "profiles/profile.html",
+        {
+            "profile": profile,
+            "updated": request.GET.get("updated") == "1",
+            "profile_picture_url": profile_picture_url,
+            "google_picture_url": google_picture_url,
+            "has_custom_profile_image": has_custom_profile_image,
+        },
+    )
+
 
 @login_required
 def choose_role(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    profile = request.user.profile
     if request.method == "POST":
+        if profile.role:
+            return redirect("profiles:profile")
         role = request.POST.get("role")
-        valid_roles = {choice[0] for choice in Profile.ROLE_CHOICES}
-
-        if role in valid_roles:
+        if role in {"member", "cio"}:
             profile.role = role
-            profile.save()
-
-            if role == "member":
-                return redirect("profiles:member")
+            profile.save(update_fields=["role"])
             return redirect("profiles:profile")
 
-    return render(request, 'profiles/choose_role.html')
+    return render(request, "profiles/choose_role.html")
+
+def is_user_admin(user):
+    return hasattr(user, 'profile') and user.profile.role == 'admin'
+
+@login_required
+def user_admin_dashboard(request):
+    if not is_user_admin(request.user):
+        return redirect("profiles:profile")
+    
+    users = User.objects.all()
+
+    if request.method == "POST":
+        user_id = request.POST.get("user_id")
+        new_role = request.POST.get("role")
+
+        if new_role in ["member","cio"]:
+            user = User.objects.get(id=user_id)
+            user.profile.role = new_role
+            user.profile.save()
+    
+    return render(request, "profiles/user_admin.html",{
+        "users": users
+    })
 
 @login_required
 def member_view(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    if profile.role != "member":
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "member":
         return redirect("profiles:profile")
 
-    return render(request, 'profiles/member.html', {'profile': profile})
+    query = request.GET.get('q', '')
+    cios = CIO.objects.all()
+    if query:
+        cios = cios.filter(name__icontains=query)
+
+    memberships = Membership.objects.filter(user=request.user)
+    membership_map = {m.cio_id: m.status for m in memberships}
+
+    for cio in cios:
+        cio.user_status = membership_map.get(cio.id)
+
+    return render(request, "profiles/member.html", {
+        'cios': cios,
+        'query': query,
+    })
+
+@login_required
+def request_join(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "member":
+        return redirect("profiles:profile")
+
+    if request.method == "POST":
+        membership, _ = Membership.objects.get_or_create(
+            user=request.user,
+            cio_id=cio_id,
+            defaults={"status": "pending"}
+        )
+        if membership.status == "rejected":
+            membership.status = "pending"
+            membership.save(update_fields=["status"])
+
+    return redirect('profiles:member')
+
+@login_required
+def exec_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cios = CIO.objects.filter(created_by=request.user).order_by("-created_at")
+    query = request.GET.get("q", "")
+    if query:
+        cios = cios.filter(name__icontains=query)
+
+    selected_cio_id = request.GET.get("cio")
+
+    if selected_cio_id:
+        cio = cios.filter(pk=selected_cio_id).first()
+    else:
+        cio = cios.first()
+
+    memberships = (
+        Membership.objects.filter(cio__in=cios, status="pending")
+        .select_related("user", "cio")
+        .order_by("cio__name", "user__username")
+    )
+
+    roster = Profile.objects.none()
+
+    if cio:
+        approved_user_ids = Membership.objects.filter(
+            cio=cio,
+            status="approved",
+        ).values_list("user_id", flat=True)
+
+        roster = (
+            Profile.objects.select_related("user")
+            .filter(user_id__in=approved_user_ids)
+            .order_by("user__last_name", "user__first_name", "user__username")
+        )
+
+
+    if cio and cio.profile_picture:
+        cio.image_url = cio.profile_picture.url
+    else:
+        cio.image_url = None
+    
+    for item in cios:
+        if item.profile_picture:
+            item.image_url = item.profile_picture.url
+        else:
+            item.image_url = None
+
+    return render(request, "profiles/exec.html", {
+        "cios": cios,
+        "cio": cio,
+        "query": query,
+        "memberships": memberships,
+        "roster": roster,
+        "cio_image_url": cio.image_url,
+    })
+
+@login_required
+def approve_membership(request, membership_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    membership = get_object_or_404(Membership, id=membership_id)
+
+    if membership.cio.created_by != request.user:
+        return redirect("profiles:profile")
+
+    membership.status = "approved"
+    membership.save()
+
+    return redirect("profiles:exec")
+
+
+@login_required
+def reject_membership(request, membership_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    membership = get_object_or_404(Membership, id=membership_id)
+
+    if membership.cio.created_by != request.user:
+        return redirect("profiles:profile")
+
+    membership.status = "rejected"
+    membership.save()
+
+    return redirect("profiles:exec")
+
+@login_required
+def create_cio(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:exec")
+
+    if request.method == "POST":
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        CIO.objects.create(
+            name=name,
+            description=description,
+            created_by=request.user,
+            status="hidden",
+        )
+        return redirect("profiles:exec")
+
+    return render(request, "profiles/create_cio.html")
+
+@login_required
+def cio_settings_redirect(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    first_cio = CIO.objects.filter(created_by=request.user).order_by("-created_at").first()
+    if not first_cio:
+        return redirect("profiles:exec")
+
+    return redirect("profiles:cio_settings", cio_id=first_cio.id)
+
+
+@login_required
+def cio_settings_view(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cio = get_object_or_404(CIO, pk=cio_id, created_by=request.user)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "delete":
+            cio.delete()
+            return redirect("profiles:exec")
+
+        if action == "save":
+            cio.name = request.POST.get("name", "").strip()
+            cio.description = request.POST.get("description", "").strip()
+            cio.status = request.POST.get("status", "hidden")
+
+            if not cio.name:
+                return render(
+                    request,
+                    "profiles/cio_settings.html",
+                    {
+                        "cio": cio,
+                        "error": "CIO name is required.",
+                    },
+                )
+
+            valid_statuses = {"public", "hidden"}
+            if cio.status not in valid_statuses:
+                cio.status = "hidden"
+
+            uploaded_file = request.FILES.get("image_upload")
+            if uploaded_file:
+                    cio.profile_picture.save(uploaded_file.name, uploaded_file)
+
+            cio.save()
+            return redirect(f"{reverse('profiles:exec')}?cio={cio.id}")
+
+    return render(request, "profiles/cio_settings.html", {"cio": cio})
+
+
+@login_required
+def cio_detail(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    cio = get_object_or_404(CIO, id=cio_id)
+    is_cio_owner = (
+        request.user.profile.role == "cio"
+        and request.user == cio.created_by
+    )
+
+    if not is_cio_owner:
+        membership = Membership.objects.filter(
+            user=request.user,
+            cio=cio,
+            status="approved",
+        ).first()
+
+        if not membership:
+            if request.user.profile.role != "member":
+                return redirect("profiles:profile")
+            return redirect("profiles:member")
+
+    events = Event.objects.filter(cio=cio).order_by("date")
+
+    return render(request, "profiles/cio_detail.html", {
+        "cio": cio,
+        "events": events,
+        "can_manage_cio": is_cio_owner,
+    })
+
+
+@login_required
+def create_event(request, cio_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cio = get_object_or_404(CIO, id=cio_id)
+
+    if cio.created_by != request.user:
+        return redirect("profiles:exec")
+
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        date = request.POST.get("date")
+
+        if not title or not date:
+            return render(
+                request,
+                "profiles/create_event.html",
+                {
+                    "cio": cio,
+                    "error": "Title and date are required.",
+                },
+            )
+
+        event_date = datetime.fromisoformat(date)
+
+        Event.objects.create(
+            title=title,
+            description=description,
+            date=event_date,
+            cio=cio,
+            host=request.user,
+        )
+
+        return redirect("profiles:cio_detail", cio_id=cio.id)
+
+    return render(request, "profiles/create_event.html", {"cio": cio})
+
+def edit_event(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cio = get_object_or_404(CIO, id=cio_id)
+
+    if cio.created_by != request.user:
+        return redirect("profiles:exec")
+    event = get_object_or_404(Event, id=event_id, cio=cio)
+
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        date = request.POST.get("date")
+
+        if not title or not date:
+            return render(
+                request,
+                "profiles/edit_event.html",
+                {
+                    "cio": cio,
+                    "event": event,
+                    "error": "Title and date are required.",
+                },
+            )
+        event.host = request.user
+        event_date = datetime.fromisoformat(date)
+        event.title = title
+        event.description = description
+        event.date = event_date
+        event.save()
+        return redirect("profiles:cio_detail", cio_id=cio.id)
+    return render(
+        request,
+        "profiles/edit_event.html",
+        {
+            "cio": cio,
+            "event": event,
+        },
+    )
+
+def event_detail(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    cio = get_object_or_404(CIO, id=cio_id)
+    event = get_object_or_404(Event, id=event_id, cio=cio)
+
+    is_attending = request.user in event.attendees.all()
+
+    return render(
+        request,
+        "profiles/event_detail.html",
+        {
+            "cio": cio,
+            "event": event,
+            "is_attending": is_attending,
+        },
+    )
+
+def rsvp_event(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
+
+    if request.user in event.attendees.all():
+        event.attendees.remove(request.user)
+    else:
+        event.attendees.add(request.user)
+
+    return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
+
+def get_or_create_conversation(user1, user2):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    conversations = (
+        Conversation.objects.annotate(num_users=Count("users"))
+        .filter(num_users=2, users=user1)
+        .filter(users=user2)
+        .distinct()
+    )
+
+    if conversations.exists():
+        return conversations.first()
+
+    conversation = Conversation.objects.create()
+    conversation.users.add(user1, user2)
+    return conversation
+
+
+@login_required
+def inbox_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    conversations = request.user.conversations.all().order_by("-created_at")
+    users = User.objects.exclude(id=request.user.id)
+
+    return render(
+        request,
+        "profiles/inbox.html",
+        {
+            "conversations": conversations,
+            "users": users,
+        },
+    )
+
+
+@login_required
+def start_chat_view(request, user_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    other_user = get_object_or_404(User, id=user_id)
+
+    if other_user == request.user:
+        return redirect("profiles:inbox")
+
+    conversation = get_or_create_conversation(request.user, other_user)
+    return redirect("profiles:conversation", conversation_id=conversation.id)
+
+
+@login_required
+def conversation_view(request, conversation_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+    
+    conversation = get_object_or_404(Conversation, id=conversation_id)
+
+    if request.user not in conversation.users.all():
+        return redirect("profiles:inbox")
+
+    if request.method == "POST":
+        content = request.POST.get("content", "").strip()
+        if content:
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                content=content
+            )
+        return redirect("profiles:conversation", conversation_id=conversation.id)
+
+    messages = conversation.messages.order_by("timestamp")
+    other_user = conversation.users.exclude(id=request.user.id).first()
+
+    return render(
+        request,
+        "profiles/conversation.html",
+        {
+            "conversation": conversation,
+            "messages": messages,
+            "other_user": other_user,
+        },
+    )
+
+@login_required
+def calendar_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    user_events = Event.objects.filter(attendees=request.user).order_by("date")
+    return render(request, "profiles/calendar.html", {
+        "events": user_events,
+    })

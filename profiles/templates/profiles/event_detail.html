@@ -1,0 +1,66 @@
+{% extends "profiles/base.html" %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+
+    <section class="card">
+        <h1>{{ event.title }}</h1>
+        <p class="subtitle">{{ event.date|date:"M d, Y • g:i A" }}</p>
+
+        {% if event.image %}
+        <img src="{{ event.image.url }}" class="event-image">
+        {% endif %}
+
+        <div class="meta-grid">
+            <div class="meta-item">
+                <div class="meta-label">Hosted By</div>
+                <div class="meta-value">
+                    {{ event.host.get_full_name|default:event.host.username }}
+                </div>
+            </div>
+
+            <div class="meta-item">
+                <div class="meta-label">Total Attendees</div>
+                <div class="meta-value">{{ event.attendees.count }}</div>
+            </div>
+        </div>
+
+        <div class="description">
+            {{ event.description|linebreaks }}
+        </div>
+
+        <div class="btn-row">
+            <form method="post" action="{% url 'profiles:rsvp_event' cio.id event.id %}">
+                {% csrf_token %}
+                <button class="btn {% if is_attending %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if is_attending %}Cancel RSVP{% else %}RSVP{% endif %}
+                </button>
+            </form>
+
+            <a class="btn btn-secondary"
+               href="{% url 'profiles:cio_detail' cio.id %}">
+                Back to CIO
+            </a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Attendees</h3>
+
+        {% if event.attendees.all %}
+        <ul class="attendee-list">
+            {% for user in event.attendees.all %}
+            <li>
+                {{ user.get_full_name|default:user.username }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No RSVPs yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

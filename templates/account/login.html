@@ -1,0 +1,281 @@
+{% extends "profiles/base.html" %}
+{% load i18n %}
+{% load socialaccount %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+    <style>
+        .auth-shell {
+            width: min(980px, 100% - 2rem);
+            margin: 1.8rem auto;
+            min-height: min(760px, calc(100vh - 3.6rem));
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #d7def0;
+            box-shadow: 0 14px 36px rgba(10, 34, 86, 0.14);
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            background: #fdfdff;
+        }
+
+        .auth-left {
+            padding: 2.1rem 2.2rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            background: #f8fbff;
+        }
+
+        .auth-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #1e2a44;
+            font-weight: 700;
+            font-size: 1.32rem;
+            text-decoration: none;
+            margin-bottom: 3.3rem;
+        }
+
+        .auth-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #367cef 0%, #4b8ffc 100%);
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+        }
+
+        .auth-kicker {
+            color: #5f6c86;
+            margin-bottom: 0.6rem;
+            font-size: 0.97rem;
+        }
+
+        .auth-title {
+            font-size: 2.15rem;
+            line-height: 1.08;
+            margin: 0;
+            color: #1c2539;
+            letter-spacing: -0.02em;
+        }
+
+        .auth-subtitle {
+            margin: 0.9rem 0 1.3rem;
+            color: #5b6780;
+        }
+
+        .auth-field {
+            margin-bottom: 0.92rem;
+        }
+
+        .auth-field label {
+            display: block;
+            margin-bottom: 0.36rem;
+            color: #32425f;
+            font-size: 0.86rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .auth-field input[type="text"],
+        .auth-field input[type="password"] {
+            width: 100%;
+            border: 1px solid #bfd0f3;
+            border-radius: 10px;
+            padding: 0.76rem 0.82rem;
+            font: inherit;
+            background: #fff;
+        }
+
+        .auth-field input:focus {
+            outline: none;
+            border-color: #377df0;
+            box-shadow: 0 0 0 3px #e5efff;
+        }
+
+        .auth-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin: 0.2rem 0 0.95rem;
+        }
+
+        .auth-remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: #45526f;
+            font-size: 0.89rem;
+        }
+
+        .auth-link {
+            color: #275ec1;
+            font-size: 0.89rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .auth-submit {
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3c7bea, #2f6ce0);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+        }
+
+        .auth-divider {
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #7c8699;
+            font-size: 0.88rem;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            height: 1px;
+            background: #d4ddef;
+            flex: 1;
+        }
+
+        .auth-social {
+            width: 100%;
+            border: 1px solid #c6d5f5;
+            border-radius: 10px;
+            background: #fff;
+            color: #233355;
+            font-weight: 600;
+            padding: 0.74rem 0.9rem;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .auth-social:hover {
+            background: #f5f9ff;
+        }
+
+        .auth-footer {
+            margin-top: auto;
+            color: #60708d;
+            font-size: 0.92rem;
+        }
+
+        .auth-right {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 16% 18%, rgba(243, 170, 224, 0.7) 0, rgba(243, 170, 224, 0) 38%),
+                radial-gradient(circle at 78% 84%, rgba(246, 190, 235, 0.6) 0, rgba(246, 190, 235, 0) 42%),
+                linear-gradient(145deg, #b5ddff 8%, #7eb9ee 42%, #5888df 62%, #c6a9ee 84%, #efb3db 100%);
+        }
+
+        .auth-right::before,
+        .auth-right::after {
+            content: "";
+            position: absolute;
+            border-radius: 45% 55% 67% 33% / 41% 41% 59% 59%;
+            filter: blur(1px);
+            opacity: 0.78;
+        }
+
+        .auth-right::before {
+            width: 380px;
+            height: 380px;
+            top: -90px;
+            left: -75px;
+            background: rgba(204, 231, 255, 0.46);
+        }
+
+        .auth-right::after {
+            width: 420px;
+            height: 420px;
+            right: -135px;
+            bottom: -125px;
+            background: rgba(115, 157, 235, 0.52);
+        }
+
+        @media (max-width: 980px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-right {
+                min-height: 220px;
+            }
+        }
+    </style>
+
+    <div class="auth-shell">
+        <section class="auth-left">
+            <a class="auth-brand" href="{% url 'profiles:profile' %}">
+                <span class="auth-logo"></span>
+                CIO Hub
+            </a>
+
+            <p class="auth-kicker">Start your journey</p>
+            <h1 class="auth-title">Sign In to CIO Hub</h1>
+            <p class="auth-subtitle">Access your executive and member dashboards securely.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    {% if "success" not in message.tags %}
+                        <div class="alert" style="border-color:#b6e4c8;background:#ecfaf1;color:#166534;">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="post" action="{% url 'account_login' %}">
+                {% csrf_token %}
+
+                <div class="auth-field">
+                    <label for="id_login">Email or Username</label>
+                    <input id="id_login" type="text" name="login" value="{{ form.login.value|default:'' }}" required>
+                </div>
+
+                <div class="auth-field">
+                    <label for="id_password">Password</label>
+                    <input id="id_password" type="password" name="password" required>
+                </div>
+
+                <div class="auth-row">
+                    <label class="auth-remember" for="id_remember">
+                        <input id="id_remember" type="checkbox" name="remember">
+                        Remember me
+                    </label>
+                    <a class="auth-link" href="{% url 'account_reset_password' %}">Forgot password?</a>
+                </div>
+
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+
+                <button class="auth-submit" type="submit">Sign In</button>
+            </form>
+
+            <div class="auth-divider">or sign in with</div>
+            <a class="auth-social" href="{% provider_login_url 'google' process='login' %}">Continue with Google</a>
+
+            <p class="auth-footer">
+                New here?
+                <a class="auth-link" href="{% url 'account_signup' %}">Create an account</a>
+            </p>
+        </section>
+
+        <aside class="auth-right" aria-hidden="true"></aside>
+    </div>
+{% endblock %}
