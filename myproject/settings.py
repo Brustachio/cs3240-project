@@ -32,7 +32,7 @@ SECRET_KEY = 'django-insecure-zytsrx9e9j8l2@v1l!3ox1yh8$*ca*-4olc()g6dqvg+0v9#4z
 DEBUG = True
 
 ALLOWED_HOSTS = ['uva-cio-fe058471845c.herokuapp.com', '127.0.0.1', 'localhost']
-
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # Application definition
 
