@@ -11,7 +11,11 @@
                 <p class="subtitle">Your recent message and event reminder notifications.</p>
             </div>
             <div class="btn-row" style="margin-top:0;">
-                <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Dashboard</a>
+                {% if request.user.profile.role == "cio" %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Dashboard</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
+                {% endif %}
                 {% if notifications %}
                     <a class="btn btn-primary" href="{% url 'profiles:mark_all_notifications_read' %}">Mark All Read</a>
                 {% endif %}
