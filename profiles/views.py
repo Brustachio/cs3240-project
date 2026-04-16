@@ -970,34 +970,36 @@ def inbox_view(request):
 
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
-        if content:
-            target_conversation = selected_conversation
-            if not target_conversation and selected_new_user:
-                target_conversation = get_or_create_conversation(request.user, selected_new_user)
+        if not content:
+            return redirect(reverse('profiles:inbox'))
 
-            if target_conversation:
-                recipient = target_conversation.users.exclude(id=request.user.id).first()
-                if not recipient or recipient.id not in allowed_user_ids:
-                    return redirect(reverse('profiles:inbox'))
+        target_conversation = selected_conversation
+        if not target_conversation and selected_new_user:
+            target_conversation = get_or_create_conversation(request.user, selected_new_user)
 
-                message = Message.objects.create(
-                    conversation=target_conversation,
-                    sender=request.user,
-                    content=content,
-                )
+        if not target_conversation:
+            return redirect(reverse('profiles:inbox'))
 
-                Notification.objects.create(
-                    recipient=recipient,
-                    sender=request.user,
-                    conversation=target_conversation,
-                    message=message,
-                    notification_type="message",
-                    text=f"{request.user.username} sent you a message",
-                )
+        recipient = target_conversation.users.exclude(id=request.user.id).first()
+        if not recipient or recipient.id not in allowed_user_ids:
+            return redirect(reverse('profiles:inbox'))
 
-                return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
+        message = Message.objects.create(
+            conversation=target_conversation,
+            sender=request.user,
+            content=content,
+        )
 
-        return redirect(reverse('profiles:inbox'))
+        Notification.objects.create(
+            recipient=recipient,
+            sender=request.user,
+            conversation=target_conversation,
+            message=message,
+            notification_type="message",
+            text=f"{request.user.username} sent you a message",
+        )
+
+        return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}#chat-bottom")
 
     return render(
         request,

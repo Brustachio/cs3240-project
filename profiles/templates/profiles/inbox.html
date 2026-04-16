@@ -121,9 +121,10 @@
                     {% empty %}
                         <div class="chat-empty">No messages yet. Send the first one below.</div>
                     {% endfor %}
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="conversation_id" value="{{ selected_conversation.id }}">
                     <div class="field" style="margin-top:0;">
@@ -148,9 +149,10 @@
 
                 <div class="chat-messages" style="margin-top:0.9rem; flex:1;">
                     <div class="chat-empty">No messages yet. Send the first one below.</div>
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="new_user_id" value="{{ selected_other_user.id }}">
                     <div class="field" style="margin-top:0;">
@@ -172,4 +174,5 @@
         </section>
     </div>
 </div>
+
 {% endblock %}
