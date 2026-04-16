@@ -16,7 +16,7 @@ class Profile(models.Model):
     role = models.CharField(
         max_length=10, 
         choices=ROLE_CHOICES, 
-        default='member',
+        default='cio',
         blank=True,
         null = True)
     profile_picture = models.ImageField(upload_to='profile_pictures/', blank=True, null=True )
@@ -185,4 +185,4 @@ class Notification(models.Model):
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
     if created:
-        Profile.objects.create(user=instance, role='member')
+        Profile.objects.create(user=instance, role='cio')
