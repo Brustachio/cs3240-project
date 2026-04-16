@@ -77,6 +77,7 @@
 
                 {% if profile.role == "cio" %}
                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Go to Executive Dashboard</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Browse and Join CIOs</a>
                 {% endif %}
 
                 <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>

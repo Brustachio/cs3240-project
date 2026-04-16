@@ -1,4 +1,5 @@
 {% extends "profiles/base.html" %}
+{% load tz %}
 
 {% block title %}Messages{% endblock %}
 
@@ -112,7 +113,7 @@
                                             {{ message.sender.get_full_name|default:message.sender.username }}
                                         {% endif %}
                                     </span>
-                                    <span class="message-time">{{ message.timestamp|date:"M d, g:i A" }}</span>
+                                    <span class="message-time">{{ message.timestamp|localtime|date:"M d, g:i A T" }}</span>
                                 </div>
                                 <div class="message-content">{{ message.content }}</div>
                             </div>

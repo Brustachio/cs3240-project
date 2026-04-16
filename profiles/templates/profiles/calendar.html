@@ -10,7 +10,11 @@
                 <h1>My Calendar</h1>
                 <p class="subtitle">Track the events you've RSVP’d to.</p>
             </div>
-            <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
+            {% if request.user.profile.role == "cio" %}
+                <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Dashboard</a>
+            {% else %}
+                <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
+            {% endif %}
         </div>
     </section>
 

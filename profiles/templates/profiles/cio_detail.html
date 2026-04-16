@@ -24,7 +24,7 @@
                 </div>
                 <div class="meta-item">
                     <div class="meta-label">Total Events</div>
-                    <div class="meta-value">{{ events|length }}</div>
+                    <div class="meta-value">{{ total_events }}</div>
                 </div>
             </div>
 
@@ -34,16 +34,20 @@
                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
                 {% else %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                    {% if request.user.profile.role == "cio" %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
+                    {% else %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                    {% endif %}
                 {% endif %}
             </div>
         </section>
 
         <section class="card">
-            <h3>Events</h3>
-            <p class="subtitle">Upcoming and scheduled activities for this CIO.</p>
+            <h3>Upcoming Events</h3>
+            <p class="subtitle">Future activities for this CIO.</p>
 
-            {% if events %}
+            {% if upcoming_events %}
                 <div class="table-wrap">
                     <table class="table">
                         <thead>
@@ -57,7 +61,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for event in events %}
+                            {% for event in upcoming_events %}
                                 <tr>
                                     <td>
                                         <a href="{% url 'profiles:event_detail' cio.id event.id %}">
@@ -82,9 +86,55 @@
                 </div>
             {% else %}
                 <div class="empty">
-                    No events published yet.
+                    No upcoming events scheduled.
                     {% if can_manage_cio %} Use Create Event to add the first one.{% endif %}
                 </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3>Past Events</h3>
+            <p class="subtitle">Completed events are kept here for reference.</p>
+
+            {% if past_events %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                {% if can_manage_cio %}
+                                    <th>Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in past_events %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
+                                            <strong>{{ event.title }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>{{ event.description|default:"-" }}</td>
+                                    <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
+
+                                    {% if can_manage_cio %}
+                                        <td>
+                                            <a class="btn btn-secondary"
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
+                                                Edit
+                                            </a>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No past events yet.</div>
             {% endif %}
         </section>
     </div>

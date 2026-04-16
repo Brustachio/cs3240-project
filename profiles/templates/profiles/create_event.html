@@ -49,6 +49,7 @@
                         name="date"
                         type="datetime-local"
                         value="{{ request.POST.date|default:'' }}"
+                        min="{{ min_date_input }}"
                         required
                     >
                 </div>

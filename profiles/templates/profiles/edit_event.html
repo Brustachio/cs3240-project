@@ -48,6 +48,7 @@
                         name="date"
                     type="datetime-local"
                     value="{{ event.date|date:'Y-m-d\\TH:i' }}"
+                    min="{{ min_date_input }}"
                         required
                 >
             </div>

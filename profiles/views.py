@@ -17,12 +17,54 @@ def parse_event_datetime(raw_date):
         return None
 
     try:
-        return datetime.fromisoformat(raw_date)
+        parsed = datetime.fromisoformat(raw_date)
     except ValueError:
         try:
-            return datetime.fromisoformat(f"{raw_date}T00:00")
+            parsed = datetime.fromisoformat(f"{raw_date}T00:00")
         except ValueError:
             return None
+
+    if timezone.is_naive(parsed):
+        return timezone.make_aware(parsed, timezone.get_current_timezone())
+
+    return timezone.localtime(parsed)
+
+
+def current_local_datetime_input():
+    """Return local datetime string for HTML datetime-local min attribute."""
+    return timezone.localtime(timezone.now()).strftime("%Y-%m-%dT%H:%M")
+
+
+def get_user_related_cio_ids(user):
+    approved_cio_ids = Membership.objects.filter(
+        user=user,
+        status="approved",
+    ).values_list("cio_id", flat=True)
+
+    owned_cio_ids = CIO.objects.filter(
+        created_by=user,
+    ).values_list("id", flat=True)
+
+    return set(approved_cio_ids).union(set(owned_cio_ids))
+
+
+def get_messageable_user_ids(user):
+    related_cio_ids = get_user_related_cio_ids(user)
+    if not related_cio_ids:
+        return set()
+
+    approved_member_ids = Membership.objects.filter(
+        cio_id__in=related_cio_ids,
+        status="approved",
+    ).values_list("user_id", flat=True)
+
+    cio_owner_ids = CIO.objects.filter(
+        id__in=related_cio_ids,
+    ).values_list("created_by_id", flat=True)
+
+    allowed_ids = set(approved_member_ids).union(set(cio_owner_ids))
+    allowed_ids.discard(user.id)
+    return allowed_ids
 
 @login_required
 def profile_view(request):
@@ -102,8 +144,8 @@ def user_admin_dashboard(request):
 def member_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
-    
-    if request.user.profile.role != "member":
+
+    if request.user.profile.role not in {"member", "cio"}:
         return redirect("profiles:profile")
 
     query = request.GET.get('q', '')
@@ -201,8 +243,8 @@ def reject_cio_request(request, cio_request_id):
 def request_join(request, cio_id):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
-    
-    if request.user.profile.role != "member":
+
+    if request.user.profile.role not in {"member", "cio"}:
         return redirect("profiles:profile")
 
     if request.method == "POST":
@@ -420,11 +462,15 @@ def cio_detail(request, cio_id):
                 return redirect("profiles:profile")
             return redirect("profiles:member")
 
-    events = Event.objects.filter(cio=cio).order_by("date")
+    now = timezone.now()
+    upcoming_events = Event.objects.filter(cio=cio, date__gte=now).order_by("date")
+    past_events = Event.objects.filter(cio=cio, date__lt=now).order_by("-date")
 
     return render(request, "profiles/cio_detail.html", {
         "cio": cio,
-        "events": events,
+        "upcoming_events": upcoming_events,
+        "past_events": past_events,
+        "total_events": upcoming_events.count() + past_events.count(),
         "can_manage_cio": is_cio_owner,
     })
 
@@ -465,6 +511,18 @@ def create_event(request, cio_id):
                 {
                     "cio": cio,
                     "error": "Please provide a valid date and time.",
+                    "min_date_input": current_local_datetime_input(),
+                },
+            )
+
+        if event_date <= timezone.now():
+            return render(
+                request,
+                "profiles/create_event.html",
+                {
+                    "cio": cio,
+                    "error": "Event date and time must be in the future.",
+                    "min_date_input": current_local_datetime_input(),
                 },
             )
 
@@ -478,7 +536,14 @@ def create_event(request, cio_id):
 
         return redirect("profiles:cio_detail", cio_id=cio.id)
 
-    return render(request, "profiles/create_event.html", {"cio": cio})
+    return render(
+        request,
+        "profiles/create_event.html",
+        {
+            "cio": cio,
+            "min_date_input": current_local_datetime_input(),
+        },
+    )
 
 
 def user_can_access_cio_events(user, cio):
@@ -543,6 +608,18 @@ def edit_event(request, cio_id, event_id):
                     "cio": cio,
                     "event": event,
                     "error": "Please provide a valid date and time.",
+                    "min_date_input": current_local_datetime_input(),
+                },
+            )
+        if event_date <= timezone.now():
+            return render(
+                request,
+                "profiles/edit_event.html",
+                {
+                    "cio": cio,
+                    "event": event,
+                    "error": "Event date and time must be in the future.",
+                    "min_date_input": current_local_datetime_input(),
                 },
             )
         event.title = title
@@ -556,6 +633,7 @@ def edit_event(request, cio_id, event_id):
         {
             "cio": cio,
             "event": event,
+            "min_date_input": current_local_datetime_input(),
         },
     )
 
@@ -573,6 +651,8 @@ def event_detail(request, cio_id, event_id):
 
     is_attending = request.user in event.attendees.all()
     can_manage_event = request.user.profile.role == "cio" and request.user == cio.created_by
+    is_past_event = event.date <= timezone.now()
+    rsvp_blocked = request.GET.get("rsvp") == "closed"
 
     return render(
         request,
@@ -582,6 +662,8 @@ def event_detail(request, cio_id, event_id):
             "event": event,
             "is_attending": is_attending,
             "can_manage_event": can_manage_event,
+            "is_past_event": is_past_event,
+            "rsvp_blocked": rsvp_blocked,
         },
     )
 
@@ -599,6 +681,9 @@ def rsvp_event(request, cio_id, event_id):
         return redirect_forbidden_cio_access(request.user)
     
     event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
+
+    if event.date <= timezone.now():
+        return redirect(f"{reverse('profiles:event_detail', kwargs={'cio_id': cio_id, 'event_id': event_id})}?rsvp=closed")
 
     if request.user in event.attendees.all():
         event.attendees.remove(request.user)
@@ -638,18 +723,27 @@ def get_user_avatar_url(user):
 def inbox_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
-    
+
+    allowed_user_ids = get_messageable_user_ids(request.user)
+
     conversations = request.user.conversations.all().prefetch_related("users", "messages").order_by("-created_at")
+    filtered_conversations = []
+    for conversation in conversations:
+        other_user = conversation.users.exclude(id=request.user.id).first()
+        if other_user and other_user.id in allowed_user_ids:
+            filtered_conversations.append(conversation)
+
+    conversations = filtered_conversations
     selected_conversation_id = request.GET.get("conversation") or request.POST.get("conversation_id")
     selected_new_user_id = request.GET.get("new_user") or request.POST.get("new_user_id")
     selected_conversation = None
     if selected_conversation_id:
-        selected_conversation = conversations.filter(id=selected_conversation_id).first()
+        selected_conversation = next((c for c in conversations if str(c.id) == str(selected_conversation_id)), None)
 
     selected_new_user = None
     if selected_new_user_id:
         selected_new_user = get_object_or_404(User, id=selected_new_user_id)
-        if selected_new_user.id == request.user.id:
+        if selected_new_user.id == request.user.id or selected_new_user.id not in allowed_user_ids:
             selected_new_user = None
 
     seen_threads = request.session.get("seen_threads", {})
@@ -683,7 +777,7 @@ def inbox_view(request):
             "other_user_avatar_url": get_user_avatar_url(other_user) if other_user else None,
         })
 
-    users = User.objects.exclude(id=request.user.id).exclude(id__in=existing_chat_user_ids)
+    users = User.objects.filter(id__in=allowed_user_ids).exclude(id__in=existing_chat_user_ids)
 
     new_chat_users = []
     for user in users:
@@ -692,7 +786,7 @@ def inbox_view(request):
             "avatar_url": get_user_avatar_url(user),
         })
     if not selected_conversation and not selected_new_user:
-        selected_conversation = conversations.first()
+        selected_conversation = conversations[0] if conversations else None
 
     selected_other_user = None
     selected_other_user_avatar_url = None
@@ -722,24 +816,26 @@ def inbox_view(request):
                 target_conversation = get_or_create_conversation(request.user, selected_new_user)
 
             if target_conversation:
+                recipient = target_conversation.users.exclude(id=request.user.id).first()
+                if not recipient or recipient.id not in allowed_user_ids:
+                    return redirect(reverse('profiles:inbox'))
+
                 message = Message.objects.create(
-                conversation=target_conversation,
-                sender=request.user,
-                content=content,
-            )
+                    conversation=target_conversation,
+                    sender=request.user,
+                    content=content,
+                )
 
-            recipient = target_conversation.users.exclude(id=request.user.id).first()
-            if recipient:
                 Notification.objects.create(
-                recipient=recipient,
-                sender=request.user,
-                conversation=target_conversation,
-                message=message,
-                notification_type="message",
-                text=f"{request.user.username} sent you a message",
-            )
+                    recipient=recipient,
+                    sender=request.user,
+                    conversation=target_conversation,
+                    message=message,
+                    notification_type="message",
+                    text=f"{request.user.username} sent you a message",
+                )
 
-            return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
+                return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}")
 
         return redirect(reverse('profiles:inbox'))
 
@@ -755,6 +851,10 @@ def inbox_view(request):
             "selected_messages": selected_messages,
             "selected_conversation_id": selected_conversation.id if selected_conversation else None,
             "selected_new_user_id": selected_new_user.id if selected_new_user else None,
+            "unread_notifications_count": Notification.objects.filter(
+                recipient=request.user,
+                is_read=False,
+            ).count(),
         },
     )
 
@@ -767,6 +867,10 @@ def start_chat_view(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
 
     if other_user == request.user:
+        return redirect("profiles:inbox")
+
+    allowed_user_ids = get_messageable_user_ids(request.user)
+    if other_user.id not in allowed_user_ids:
         return redirect("profiles:inbox")
 
     return redirect(f"{reverse('profiles:inbox')}?new_user={other_user.id}")
