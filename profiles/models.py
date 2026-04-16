@@ -95,6 +95,9 @@ class Event(models.Model):
         related_name="events_attending"
     )
 
+    is_promoted = models.BooleanField(default=False)
+    promoted_at = models.DateTimeField(blank=True, null=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -129,6 +132,7 @@ class Message(models.Model):
 class Notification(models.Model):
     NOTIFICATION_TYPES = [
         ("message", "Message"),
+        ("event_reminder", "Event Reminder"),
     ]
 
     recipient = models.ForeignKey(
@@ -150,6 +154,13 @@ class Notification(models.Model):
     )
     message = models.ForeignKey(
         Message,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        null=True,
+        blank=True
+    )
+    event = models.ForeignKey(
+        Event,
         on_delete=models.CASCADE,
         related_name="notifications",
         null=True,

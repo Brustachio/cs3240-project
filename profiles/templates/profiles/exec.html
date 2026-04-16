@@ -95,13 +95,11 @@
                                             <td>{{ item.get_status_display }}</td>
                                             <td>{{ item.created_at|date:"M d, Y" }}</td>
                                             <td>
-                                                <a href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
-                                                |
-                                                <a href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
-                                                |
-                                                <a href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
-                                                |
-                                                <a href="{% url 'profiles:inbox' %}">Messages</a>
+                                                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
+                                                    <a class="btn btn-primary" href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
+                                                </div>
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -156,7 +154,7 @@
 
                 <section class="card">
                     <h3>Roster Management</h3>
-                    <p class="subtitle">Members associated with the selected CIO.</p>
+                    <p class="subtitle">Members associated with the selected CIO. Active means RSVP activity within {{ active_cutoff_days }} days.</p>
 
                     {% if roster %}
                         <div class="table-wrap">
@@ -166,6 +164,8 @@
                                         <th>Name</th>
                                         <th>Email</th>
                                         <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Last RSVP</th>
                                         <th>Join Date</th>
                                     </tr>
                                 </thead>
@@ -175,6 +175,18 @@
                                             <td>{{ member.user.get_full_name|default:member.user.username }}</td>
                                             <td>{{ member.user.email|default:"-" }}</td>
                                             <td>{{ member.get_role_display|default:member.role|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge {% if member.engagement_status == 'Active' %}status-public{% endif %}">
+                                                    {{ member.engagement_status|default:"Inactive" }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if member.last_rsvp %}
+                                                    {{ member.last_rsvp|date:"M d, Y • g:i A" }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
                                             <td>{{ member.user.date_joined|date:"M d, Y" }}</td>
                                         </tr>
                                     {% endfor %}
@@ -215,6 +227,11 @@
                             <div class="action-sub">Review events you have RSVP’d to across organizations.</div>
                         </a>
 
+                        <a class="action-link" href="{% url 'profiles:cio_calendar' %}" aria-label="Open CIO Calendar">
+                            <div class="action-title">CIO Calendar</div>
+                            <div class="action-sub">View all upcoming events across all your CIOs in one place.</div>
+                        </a>
+
                         {% if cio %}
                             <a class="action-link" href="{% url 'profiles:cio_detail' cio.id %}" aria-label="Manage Events">
                                 <div class="action-title">Manage Events</div>
@@ -230,9 +247,18 @@
                 </section>
 
                 <section class="card">
-                    <h3>Session</h3>
-                    <p class="subtitle">Sign out when you are done managing your CIO hub.</p>
-                    <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>
+                    <h3>Account</h3>
+                    <p class="subtitle">Manage your profile and switch dashboards.</p>
+                    <div class="action-grid">
+                        <a class="action-link" href="{% url 'profiles:profile' %}" aria-label="Edit Profile">
+                            <div class="action-title">Edit Profile</div>
+                            <div class="action-sub">Update your picture and account details.</div>
+                        </a>
+                        <a class="action-link" href="{% url 'profiles:member' %}" aria-label="Swap to Member Dashboard">
+                            <div class="action-title">Swap to Member Dashboard</div>
+                            <div class="action-sub">Switch to member view and browse CIO listings.</div>
+                        </a>
+                    </div>
                 </section>
             </aside>
         </div>

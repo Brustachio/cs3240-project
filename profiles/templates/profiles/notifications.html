@@ -8,7 +8,7 @@
         <div class="header">
             <div>
                 <h1>Notifications</h1>
-                <p class="subtitle">Your recent message notifications.</p>
+                <p class="subtitle">Your recent message and event reminder notifications.</p>
             </div>
             <div class="btn-row" style="margin-top:0;">
                 <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Back to Messages</a>
@@ -32,7 +32,11 @@
                                 {% endif %}
                             </div>
                             <div class="chat-user-meta">
-                                From {{ notification.sender.get_full_name|default:notification.sender.username }}
+                                {% if notification.notification_type == "event_reminder" and notification.event %}
+                                    Event: {{ notification.event.title }}
+                                {% else %}
+                                    From {{ notification.sender.get_full_name|default:notification.sender.username }}
+                                {% endif %}
                                 • {{ notification.created_at|date:"M d, g:i A" }}
                             </div>
                         </div>

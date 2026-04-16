@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import CIO, Event, Membership
+from .models import CIO, Event, Membership, Notification
 
 
 class ProfileFlowRegressionTests(TestCase):
@@ -99,4 +99,82 @@ class ProfileFlowRegressionTests(TestCase):
 		self.assertEqual(response.status_code, 302)
 		self.assertTrue(
 			Membership.objects.filter(user=self.owner, cio=target_cio, status="pending").exists()
+		)
+
+	def test_cio_calendar_route_available_for_exec(self):
+		self.client.login(username="owner", password="pw12345")
+
+		response = self.client.get(reverse("profiles:cio_calendar"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTemplateUsed(response, "profiles/cio_calendar.html")
+
+	def test_promoted_event_shows_on_member_dashboard(self):
+		Membership.objects.create(user=self.member, cio=self.cio, status="approved")
+		promoted_event = Event.objects.create(
+			title="Public Open House",
+			description="Come visit",
+			date=timezone.now() + timedelta(days=2),
+			cio=self.cio,
+			host=self.owner,
+			is_promoted=True,
+			promoted_at=timezone.now(),
+		)
+
+		self.client.login(username="member", password="pw12345")
+		response = self.client.get(reverse("profiles:member"))
+
+		self.assertEqual(response.status_code, 200)
+		promoted_ids = [event.id for event in response.context["promoted_events"]]
+		self.assertIn(promoted_event.id, promoted_ids)
+
+	def test_promote_event_enforces_weekly_cap(self):
+		for idx in range(3):
+			Event.objects.create(
+				title=f"Promo {idx}",
+				description="",
+				date=timezone.now() + timedelta(days=idx + 1),
+				cio=self.cio,
+				host=self.owner,
+				is_promoted=True,
+				promoted_at=timezone.now() - timedelta(days=1),
+			)
+
+		target_event = Event.objects.create(
+			title="Cap Test Event",
+			description="",
+			date=timezone.now() + timedelta(days=10),
+			cio=self.cio,
+			host=self.owner,
+		)
+
+		self.client.login(username="owner", password="pw12345")
+		response = self.client.post(reverse("profiles:promote_event", args=[self.cio.id, target_event.id]))
+
+		target_event.refresh_from_db()
+		self.assertEqual(response.status_code, 302)
+		self.assertIn("promote=limit", response.url)
+		self.assertFalse(target_event.is_promoted)
+
+	def test_event_reminder_created_for_upcoming_rsvp(self):
+		Membership.objects.create(user=self.member, cio=self.cio, status="approved")
+		event = Event.objects.create(
+			title="Tomorrow Meeting",
+			description="Reminder test",
+			date=timezone.now() + timedelta(hours=12),
+			cio=self.cio,
+			host=self.owner,
+		)
+		event.attendees.add(self.member)
+
+		self.client.login(username="member", password="pw12345")
+		response = self.client.get(reverse("profiles:notifications"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(
+			Notification.objects.filter(
+				recipient=self.member,
+				event=event,
+				notification_type="event_reminder",
+			).exists()
 		)

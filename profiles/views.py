@@ -1,4 +1,5 @@
 from datetime import datetime
+from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,7 +9,7 @@ from django.utils import timezone
 from .models import CIO, CIORequest, Event, Membership, Profile, Conversation, Message,  Notification
 
 from django.contrib.auth.models import User
-from django.db.models import Count
+from django.db.models import Count, Max
 
 
 def parse_event_datetime(raw_date):
@@ -65,6 +66,42 @@ def get_messageable_user_ids(user):
     allowed_ids = set(approved_member_ids).union(set(cio_owner_ids))
     allowed_ids.discard(user.id)
     return allowed_ids
+
+
+def ensure_upcoming_event_reminders(user, window_hours=24):
+    now = timezone.now()
+    reminder_window_end = now + timedelta(hours=window_hours)
+
+    upcoming_events = Event.objects.filter(
+        attendees=user,
+        date__gte=now,
+        date__lte=reminder_window_end,
+    ).select_related("cio")
+
+    for event in upcoming_events:
+        exists = Notification.objects.filter(
+            recipient=user,
+            event=event,
+            notification_type="event_reminder",
+        ).exists()
+
+        if not exists:
+            Notification.objects.create(
+                recipient=user,
+                sender=event.host or event.cio.created_by,
+                event=event,
+                notification_type="event_reminder",
+                text=f"Reminder: {event.title} starts on {timezone.localtime(event.date).strftime('%b %d at %I:%M %p')}",
+            )
+
+
+def can_promote_event(cio, days=7, max_promotions=3):
+    cutoff = timezone.now() - timedelta(days=days)
+    recent_promotions = Event.objects.filter(
+        cio=cio,
+        promoted_at__gte=cutoff,
+    ).count()
+    return recent_promotions < max_promotions, max(0, max_promotions - recent_promotions)
 
 @login_required
 def profile_view(request):
@@ -156,14 +193,25 @@ def member_view(request):
     memberships = Membership.objects.filter(user=request.user)
     membership_map = {m.cio_id: m.status for m in memberships}
     cio_request = CIORequest.objects.filter(user=request.user).order_by("-created_at").first()
+    ensure_upcoming_event_reminders(request.user)
+
+    promoted_events = Event.objects.filter(
+        is_promoted=True,
+        date__gte=timezone.now(),
+        cio__status="public",
+    ).select_related("cio", "host").order_by("date")[:12]
 
     for cio in cios:
-        cio.user_status = membership_map.get(cio.id)
+        if cio.created_by_id == request.user.id:
+            cio.user_status = "approved"
+        else:
+            cio.user_status = membership_map.get(cio.id)
 
     return render(request, "profiles/member.html", {
         'cios': cios,
         'query': query,
         'cio_request': cio_request,
+        'promoted_events': promoted_events,
     })
 
 
@@ -286,6 +334,8 @@ def exec_view(request):
     )
 
     roster = Profile.objects.none()
+    last_rsvp_map = {}
+    active_cutoff = timezone.now() - timedelta(days=30)
 
     if cio:
         approved_user_ids = Membership.objects.filter(
@@ -298,6 +348,23 @@ def exec_view(request):
             .filter(user_id__in=approved_user_ids)
             .order_by("user__last_name", "user__first_name", "user__username")
         )
+
+        last_rsvps = (
+            Event.objects.filter(cio=cio, attendees__in=approved_user_ids)
+            .values("attendees")
+            .annotate(last_rsvp=Max("date"))
+        )
+        last_rsvp_map = {row["attendees"]: row["last_rsvp"] for row in last_rsvps}
+
+        for member_profile in roster:
+            last_rsvp = last_rsvp_map.get(member_profile.user_id)
+            member_profile.last_rsvp = last_rsvp
+            member_profile.engagement_status = "Active" if last_rsvp and last_rsvp >= active_cutoff else "Inactive"
+
+    can_promote = False
+    promotions_left = 0
+    if cio:
+        can_promote, promotions_left = can_promote_event(cio)
 
 
     if cio and cio.profile_picture:
@@ -318,7 +385,78 @@ def exec_view(request):
         "memberships": memberships,
         "roster": roster,
         "cio_image_url": cio.image_url if cio else None,
+        "active_cutoff_days": 30,
+        "promotions_left": promotions_left,
+        "can_promote": can_promote,
     })
+
+
+@login_required
+def cio_calendar_view(request):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    cios = CIO.objects.filter(created_by=request.user)
+    now = timezone.now()
+
+    upcoming_events = Event.objects.filter(
+        cio__in=cios,
+        date__gte=now,
+    ).select_related("cio").order_by("date")
+
+    past_events = Event.objects.filter(
+        cio__in=cios,
+        date__lt=now,
+    ).select_related("cio").order_by("-date")[:20]
+
+    for event in upcoming_events:
+        event.calendar_day = event.date.date()
+
+    for event in past_events:
+        event.calendar_day = event.date.date()
+
+    return render(
+        request,
+        "profiles/cio_calendar.html",
+        {
+            "upcoming_events": upcoming_events,
+            "past_events": past_events,
+        },
+    )
+
+
+@login_required
+def promote_event_view(request, cio_id, event_id):
+    if request.user.profile.role == 'admin':
+        return redirect('profiles:user_admin_dashboard')
+
+    if request.user.profile.role != "cio":
+        return redirect("profiles:profile")
+
+    if request.method != "POST":
+        return redirect("profiles:cio_detail", cio_id=cio_id)
+
+    cio = get_object_or_404(CIO, id=cio_id, created_by=request.user)
+    event = get_object_or_404(Event, id=event_id, cio=cio)
+
+    if event.date <= timezone.now():
+        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=past")
+
+    if cio.status != "public":
+        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=private")
+
+    allowed, _ = can_promote_event(cio)
+    if not allowed and not event.is_promoted:
+        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=limit")
+
+    event.is_promoted = True
+    event.promoted_at = timezone.now()
+    event.save(update_fields=["is_promoted", "promoted_at"])
+
+    return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=ok")
 
 @login_required
 def approve_membership(request, membership_id):
@@ -466,12 +604,22 @@ def cio_detail(request, cio_id):
     upcoming_events = Event.objects.filter(cio=cio, date__gte=now).order_by("date")
     past_events = Event.objects.filter(cio=cio, date__lt=now).order_by("-date")
 
+    can_promote = False
+    promotions_left = 0
+    if is_cio_owner:
+        can_promote, promotions_left = can_promote_event(cio)
+
+    promote_status = request.GET.get("promote")
+
     return render(request, "profiles/cio_detail.html", {
         "cio": cio,
         "upcoming_events": upcoming_events,
         "past_events": past_events,
         "total_events": upcoming_events.count() + past_events.count(),
         "can_manage_cio": is_cio_owner,
+        "can_promote": can_promote,
+        "promotions_left": promotions_left,
+        "promote_status": promote_status,
     })
 
 
@@ -880,9 +1028,11 @@ def notifications_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
 
+    ensure_upcoming_event_reminders(request.user)
+
     notifications = Notification.objects.filter(
         recipient=request.user
-    ).select_related("sender", "conversation", "message")
+    ).select_related("sender", "conversation", "message", "event")
 
     return render(request, "profiles/notifications.html", {
         "notifications": notifications,
@@ -906,6 +1056,13 @@ def open_notification_view(request, notification_id):
     if notification.conversation_id:
         return redirect(f"{reverse('profiles:inbox')}?conversation={notification.conversation_id}")
 
+    if notification.event_id:
+        return redirect(
+            "profiles:event_detail",
+            cio_id=notification.event.cio_id,
+            event_id=notification.event_id,
+        )
+
     return redirect("profiles:notifications")
 
 
@@ -925,6 +1082,8 @@ def mark_all_notifications_read(request):
 def calendar_view(request):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
+
+    ensure_upcoming_event_reminders(request.user)
 
     user_events = Event.objects.filter(attendees=request.user).order_by("date")
 

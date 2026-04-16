@@ -67,11 +67,40 @@
                     {% else %}
                         <div class="empty">No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</div>
                     {% endif %}
+                </section>
 
-                    <div class="btn-row">
-                        <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
-                        <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>
-                    </div>
+                <section class="card">
+                    <h3>Promoted Public Events</h3>
+                    <p class="subtitle">Featured events from public CIOs happening soon.</p>
+
+                    {% if promoted_events %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>CIO</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in promoted_events %}
+                                        <tr>
+                                            <td>{{ event.title }}</td>
+                                            <td>{{ event.cio.name }}</td>
+                                            <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
+                                            <td>
+                                                <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">View</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No promoted public events right now.</div>
+                    {% endif %}
                 </section>
             </main>
 
@@ -95,19 +124,36 @@
                             <div class="action-title">View My Calendar</div>
                             <div class="action-sub">See all upcoming events and meetings.</div>
                         </a>
+                    </div>
+                </section>
 
-                        <div class="card">
-   
-
-        
+                <section class="card">
                     <h3>Account</h3>
-                    <p class="subtitle">Manage your profile and preferences.</p>
+                    <p class="subtitle">Manage your profile and dashboard access.</p>
                     {% if cio_request and cio_request.status == 'pending' %}
                         <div class="empty" style="margin-bottom:0.85rem;">Your CIO request is pending review.</div>
                     {% elif cio_request and cio_request.status == 'rejected' %}
                         <div class="empty" style="margin-bottom:0.85rem;">Your CIO request was rejected. You can submit another request.</div>
                     {% endif %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Edit Profile</a>
+
+                    <div class="action-grid">
+                        <a class="action-link" href="{% url 'profiles:profile' %}" aria-label="Edit Profile">
+                            <div class="action-title">Edit Profile</div>
+                            <div class="action-sub">Update your photo and personal account settings.</div>
+                        </a>
+
+                        {% if request.user.profile.role == "cio" %}
+                            <a class="action-link" href="{% url 'profiles:exec' %}" aria-label="Swap to CIO Dashboard">
+                                <div class="action-title">Swap to CIO Dashboard</div>
+                                <div class="action-sub">Return to executive tools for your organizations.</div>
+                            </a>
+                        {% else %}
+                            <a class="action-link" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log Out">
+                                <div class="action-title">Log Out</div>
+                                <div class="action-sub">Sign out of your account securely.</div>
+                            </a>
+                        {% endif %}
+                    </div>
                 </section>
             </aside>
         </div>

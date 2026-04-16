@@ -32,6 +32,7 @@
                 {% if can_manage_cio %}
                     <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}">Create Event</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_calendar' %}">Open CIO Calendar</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
                 {% else %}
                     {% if request.user.profile.role == "cio" %}
@@ -46,6 +47,19 @@
         <section class="card">
             <h3>Upcoming Events</h3>
             <p class="subtitle">Future activities for this CIO.</p>
+
+            {% if can_manage_cio %}
+                <p class="subtitle">Promotion quota: {{ promotions_left }} promotion slot(s) left in the current 7-day window.</p>
+                {% if promote_status == "limit" %}
+                    <div class="alert">Promotion limit reached for this CIO. Try again after the cooldown window.</div>
+                {% elif promote_status == "ok" %}
+                    <div class="alert" style="border-color:#b6e4c8;background:#ecfaf1;color:#166534;">Event promoted successfully.</div>
+                {% elif promote_status == "private" %}
+                    <div class="alert">Only public CIOs can promote events to the public feed.</div>
+                {% elif promote_status == "past" %}
+                    <div class="alert">Past events cannot be promoted.</div>
+                {% endif %}
+            {% endif %}
 
             {% if upcoming_events %}
                 <div class="table-wrap">
@@ -77,6 +91,12 @@
                                                href="{% url 'profiles:edit_event' cio.id event.id %}">
                                                 Edit
                                             </a>
+                                            <form method="post" action="{% url 'profiles:promote_event' cio.id event.id %}" style="display:inline-block; margin:0 0 0 0.35rem;">
+                                                {% csrf_token %}
+                                                <button class="btn btn-primary" type="submit" {% if not can_promote and not event.is_promoted %}disabled{% endif %}>
+                                                    {% if event.is_promoted %}Re-Promote{% else %}Promote{% endif %}
+                                                </button>
+                                            </form>
                                         </td>
                                     {% endif %}
                                 </tr>

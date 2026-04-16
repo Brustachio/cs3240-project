@@ -10,6 +10,7 @@ urlpatterns = [
     path('', views.profile_view, name='profile'),
     path('member/', views.member_view, name='member'),
     path('exec/', views.exec_view, name='exec'),
+    path('exec/calendar/', views.cio_calendar_view, name='cio_calendar'),
 
     path('chat/', views.inbox_view, name='inbox'),
     path('chat/start/<int:user_id>/', views.start_chat_view, name='start_chat'),
@@ -27,6 +28,7 @@ urlpatterns = [
     path('cio/<int:cio_id>/join/', views.request_join, name='request_join'),
     path("cio/<int:cio_id>/create_event/", views.create_event, name="create_event"),
     path('cio/<int:cio_id>/event/<int:event_id>/edit/', views.edit_event, name='edit_event'),
+    path('cio/<int:cio_id>/event/<int:event_id>/promote/', views.promote_event_view, name='promote_event'),
     path("cio/<int:cio_id>/event/<int:event_id>/", views.event_detail, name="event_detail"),
     path("cio/<int:cio_id>/event/<int:event_id>/rsvp/", views.rsvp_event, name="rsvp_event"),
     path('calendar/', views.calendar_view, name='calendar'),
