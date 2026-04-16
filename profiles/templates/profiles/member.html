@@ -49,7 +49,7 @@
                                             <td>{{ cio.created_at|date:"M d, Y" }}</td>
                                             <td>
                                                 {% if cio.user_status == "approved" %}
-                                                    <a href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
                                                 {% elif cio.user_status == "pending" %}
                                                     <span class="hint">Pending...</span>
                                                 {% else %}
@@ -116,7 +116,12 @@
                         </a>
 
                         <a class="action-link" href="{% url 'profiles:notifications' %}">
-                            <div class="action-title">Notifications</div>
+                            <div class="action-title">
+                                Notifications
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="notification-count-badge">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </div>
                             <div class="action-sub">View your recent message alerts.</div>
                         </a>
 

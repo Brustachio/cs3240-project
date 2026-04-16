@@ -98,7 +98,7 @@
                                                 <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                                                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
                                                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
-                                                    <a class="btn btn-primary" href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
                                                 </div>
                                             </td>
                                         </tr>
@@ -208,6 +208,16 @@
                         <a class="action-link" href="{% url 'profiles:inbox' %}" aria-label="Open Messages">
                             <div class="action-title">Messages</div>
                             <div class="action-sub">Open the merged chat screen and reply to members.</div>
+                        </a>
+
+                        <a class="action-link" href="{% url 'profiles:notifications' %}" aria-label="Open Notifications">
+                            <div class="action-title">
+                                Notifications
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="notification-count-badge">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="action-sub">Review unread alerts and event reminders.</div>
                         </a>
 
                         {% if cio %}

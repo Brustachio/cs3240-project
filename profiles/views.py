@@ -201,6 +201,11 @@ def member_view(request):
         cio__status="public",
     ).select_related("cio", "host").order_by("date")[:12]
 
+    unread_notifications_count = Notification.objects.filter(
+        recipient=request.user,
+        is_read=False,
+    ).count()
+
     for cio in cios:
         if cio.created_by_id == request.user.id:
             cio.user_status = "approved"
@@ -212,6 +217,7 @@ def member_view(request):
         'query': query,
         'cio_request': cio_request,
         'promoted_events': promoted_events,
+        'unread_notifications_count': unread_notifications_count,
     })
 
 
@@ -333,6 +339,11 @@ def exec_view(request):
         .order_by("cio__name", "user__username")
     )
 
+    unread_notifications_count = Notification.objects.filter(
+        recipient=request.user,
+        is_read=False,
+    ).count()
+
     roster = Profile.objects.none()
     last_rsvp_map = {}
     active_cutoff = timezone.now() - timedelta(days=30)
@@ -388,6 +399,7 @@ def exec_view(request):
         "active_cutoff_days": 30,
         "promotions_left": promotions_left,
         "can_promote": can_promote,
+        "unread_notifications_count": unread_notifications_count,
     })
 
 
