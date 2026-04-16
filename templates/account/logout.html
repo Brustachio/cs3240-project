@@ -11,18 +11,18 @@
             min-height: min(680px, calc(100vh - 3.6rem));
             border-radius: 20px;
             overflow: hidden;
-            border: 1px solid #d7def0;
+            border: 1px solid var(--auth-shell-border);
             box-shadow: 0 14px 36px rgba(10, 34, 86, 0.14);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            background: #fdfdff;
+            background: var(--auth-shell-bg);
         }
 
         .auth-left {
             padding: 2.1rem 2.2rem 1.4rem;
             display: flex;
             flex-direction: column;
-            background: #f8fbff;
+            background: var(--auth-panel-bg);
         }
 
         .auth-brand {
@@ -40,7 +40,7 @@
             width: 30px;
             height: 30px;
             border-radius: 8px;
-            background: linear-gradient(135deg, #367cef 0%, #4b8ffc 100%);
+            background: linear-gradient(135deg, var(--auth-logo-start) 0%, var(--auth-logo-end) 100%);
             box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
         }
 
@@ -81,17 +81,17 @@
 
         .auth-btn-secondary {
             background: #fff;
-            color: #243354;
-            border: 1px solid #bfd0f3;
+            color: #233355;
+            border: 1px solid var(--primary-border-strong);
         }
 
         .auth-right {
             position: relative;
             overflow: hidden;
             background:
-                radial-gradient(circle at 12% 20%, rgba(243, 170, 224, 0.65) 0, rgba(243, 170, 224, 0) 38%),
-                radial-gradient(circle at 78% 84%, rgba(246, 190, 235, 0.55) 0, rgba(246, 190, 235, 0) 42%),
-                linear-gradient(145deg, #b7deff 8%, #84bdf1 42%, #5f8fe2 62%, #caaeed 84%, #efb6db 100%);
+                radial-gradient(circle at 16% 18%, rgba(243, 170, 224, 0.7) 0, rgba(243, 170, 224, 0) 38%),
+                radial-gradient(circle at 78% 84%, rgba(246, 190, 235, 0.6) 0, rgba(246, 190, 235, 0) 42%),
+                var(--auth-hero-grad);
         }
 
         .auth-right::before,
