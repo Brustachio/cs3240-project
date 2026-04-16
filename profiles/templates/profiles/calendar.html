@@ -10,7 +10,7 @@
                 <h1>My Calendar</h1>
                 <p class="subtitle">Track the events you've RSVP’d to.</p>
             </div>
-            {% if request.user.profile.role == "cio" %}
+            {% if dashboard_context == "exec" %}
                 <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Dashboard</a>
             {% else %}
                 <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
@@ -44,7 +44,7 @@
                                         {% endif %}
                                     </div>
 
-                                    <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">
+                                    <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}?dashboard={{ dashboard_context }}&source=calendar">
                                         View Event
                                     </a>
                                 </div>
@@ -59,7 +59,11 @@
                 <p class="subtitle" style="margin-bottom:16px;">
                     Once you RSVP to events, they’ll appear here in your calendar.
                 </p>
-                <a class="btn btn-primary" href="{% url 'profiles:member' %}">Browse CIOs</a>
+                {% if dashboard_context == "exec" %}
+                    <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'profiles:member' %}">Browse CIOs</a>
+                {% endif %}
             </div>
         {% endif %}
     </section>

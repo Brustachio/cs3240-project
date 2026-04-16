@@ -13,7 +13,7 @@
             </div>
             <div class="btn-row" style="margin-top:0;">
                 <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
-                {% if request.user.profile.role == "cio" %}
+                {% if dashboard_context == "exec" %}
                     <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>
                 {% else %}
                     <a class="btn btn-primary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
@@ -31,7 +31,7 @@
 
             <div class="chat-list">
                 {% for item in conversation_summaries %}
-                    <a class="chat-user-card {% if selected_conversation_id == item.conversation.id %}selected{% endif %}" href="{% url 'profiles:inbox' %}?conversation={{ item.conversation.id }}">
+                    <a class="chat-user-card {% if selected_conversation_id == item.conversation.id %}selected{% endif %}" href="{% url 'profiles:inbox' %}?dashboard={{ dashboard_context }}&conversation={{ item.conversation.id }}">
                         <div style="display:flex; align-items:center; gap:0.75rem;">
                             {% if item.other_user_avatar_url %}
                                 <img src="{{ item.other_user_avatar_url }}" alt="{{ item.other_user.get_full_name|default:item.other_user.username }}" class="avatar" style="width:44px; height:44px; border-radius:50%;">
@@ -64,7 +64,7 @@
             {% if new_chat_users %}
                 <div class="chat-list">
                     {% for item in new_chat_users %}
-                        <a class="chat-user-card" href="{% url 'profiles:start_chat' item.user.id %}">
+                        <a class="chat-user-card" href="{% url 'profiles:start_chat' item.user.id %}?dashboard={{ dashboard_context }}">
                             <div style="display:flex; align-items:center; gap:0.75rem;">
                                 {% if item.avatar_url %}
                                     <img src="{{ item.avatar_url }}" alt="{{ item.user.get_full_name|default:item.user.username }}" class="avatar" style="width:44px; height:44px; border-radius:50%;">

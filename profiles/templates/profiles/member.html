@@ -49,7 +49,7 @@
                                             <td>{{ cio.created_at|date:"M d, Y" }}</td>
                                             <td>
                                                 {% if cio.user_status == "approved" %}
-                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard=member&source=member">Enter</a>
                                                 {% elif cio.user_status == "pending" %}
                                                     <span class="hint">Pending...</span>
                                                 {% else %}
@@ -91,7 +91,7 @@
                                             <td>{{ event.cio.name }}</td>
                                             <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
                                             <td>
-                                                <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">View</a>
+                                                <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}?dashboard=member&source=member_promo">View</a>
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -110,12 +110,12 @@
                     <p class="subtitle">Quick access to your member tools.</p>
 
                     <div class="action-grid">
-                        <a class="action-link" href="{% url 'profiles:inbox' %}" aria-label="Open Messages">
+                        <a class="action-link" href="{% url 'profiles:inbox' %}?dashboard=member" aria-label="Open Messages">
                             <div class="action-title">Messages</div>
                             <div class="action-sub">Check and reply to your messages.</div>
                         </a>
 
-                        <a class="action-link" href="{% url 'profiles:notifications' %}">
+                        <a class="action-link" href="{% url 'profiles:notifications' %}?dashboard=member">
                             <div class="action-title">
                                 Notifications
                                 {% if unread_notifications_count > 0 %}
@@ -125,7 +125,7 @@
                             <div class="action-sub">View your recent message alerts.</div>
                         </a>
 
-                        <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="View Your Calendar">
+                        <a class="action-link" href="{% url 'profiles:calendar' %}?dashboard=member" aria-label="View Your Calendar">
                             <div class="action-title">View My Calendar</div>
                             <div class="action-sub">See all upcoming events and meetings.</div>
                         </a>

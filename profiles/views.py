@@ -103,6 +103,26 @@ def can_promote_event(cio, days=7, max_promotions=3):
     ).count()
     return recent_promotions < max_promotions, max(0, max_promotions - recent_promotions)
 
+
+def get_dashboard_context(request):
+    dashboard = request.GET.get("dashboard")
+    if dashboard in {"member", "exec"}:
+        return dashboard
+    return "exec" if request.user.profile.role == "cio" else "member"
+
+
+def normalize_event_source(raw_source):
+    if raw_source in {"cio", "calendar", "member", "member_promo"}:
+        return raw_source
+    return "cio"
+
+
+def with_nav_params(base_url, dashboard_context, source=None):
+    params = [f"dashboard={dashboard_context}"]
+    if source:
+        params.append(f"source={source}")
+    return f"{base_url}?{'&'.join(params)}"
+
 @login_required
 def profile_view(request):
     if request.user.profile.role == 'admin':
@@ -430,12 +450,15 @@ def cio_calendar_view(request):
     for event in past_events:
         event.calendar_day = event.date.date()
 
+    dashboard_context = get_dashboard_context(request)
+
     return render(
         request,
         "profiles/cio_calendar.html",
         {
             "upcoming_events": upcoming_events,
             "past_events": past_events,
+            "dashboard_context": dashboard_context,
         },
     )
 
@@ -622,6 +645,7 @@ def cio_detail(request, cio_id):
         can_promote, promotions_left = can_promote_event(cio)
 
     promote_status = request.GET.get("promote")
+    dashboard_context = get_dashboard_context(request)
 
     return render(request, "profiles/cio_detail.html", {
         "cio": cio,
@@ -632,6 +656,7 @@ def cio_detail(request, cio_id):
         "can_promote": can_promote,
         "promotions_left": promotions_left,
         "promote_status": promote_status,
+        "dashboard_context": dashboard_context,
     })
 
 
@@ -813,6 +838,28 @@ def event_detail(request, cio_id, event_id):
     can_manage_event = request.user.profile.role == "cio" and request.user == cio.created_by
     is_past_event = event.date <= timezone.now()
     rsvp_blocked = request.GET.get("rsvp") == "closed"
+    dashboard_context = get_dashboard_context(request)
+    source = normalize_event_source(request.GET.get("source"))
+
+    if source == "calendar":
+        back_url = with_nav_params(reverse("profiles:calendar"), dashboard_context)
+        back_label = "Back to Calendar"
+    elif source in {"member", "member_promo"}:
+        back_url = reverse("profiles:member")
+        back_label = "Back to Member Dashboard"
+    else:
+        back_url = with_nav_params(
+            reverse("profiles:cio_detail", kwargs={"cio_id": cio.id}),
+            dashboard_context,
+            "cio",
+        )
+        back_label = "Back to CIO"
+
+    rsvp_action_url = with_nav_params(
+        reverse("profiles:rsvp_event", kwargs={"cio_id": cio.id, "event_id": event.id}),
+        dashboard_context,
+        source,
+    )
 
     return render(
         request,
@@ -824,6 +871,11 @@ def event_detail(request, cio_id, event_id):
             "can_manage_event": can_manage_event,
             "is_past_event": is_past_event,
             "rsvp_blocked": rsvp_blocked,
+            "dashboard_context": dashboard_context,
+            "source": source,
+            "back_url": back_url,
+            "back_label": back_label,
+            "rsvp_action_url": rsvp_action_url,
         },
     )
 
@@ -833,8 +885,19 @@ def rsvp_event(request, cio_id, event_id):
     if request.user.profile.role == 'admin':
         return redirect('profiles:user_admin_dashboard')
 
+    dashboard_context = request.GET.get("dashboard")
+    if dashboard_context not in {"member", "exec"}:
+        dashboard_context = "exec" if request.user.profile.role == "cio" else "member"
+
+    source = normalize_event_source(request.GET.get("source"))
+    detail_url = with_nav_params(
+        reverse("profiles:event_detail", kwargs={"cio_id": cio_id, "event_id": event_id}),
+        dashboard_context,
+        source,
+    )
+
     if request.method != "POST":
-        return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
+        return redirect(detail_url)
 
     cio = get_object_or_404(CIO, id=cio_id)
     if not user_can_access_cio_events(request.user, cio):
@@ -843,14 +906,15 @@ def rsvp_event(request, cio_id, event_id):
     event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
 
     if event.date <= timezone.now():
-        return redirect(f"{reverse('profiles:event_detail', kwargs={'cio_id': cio_id, 'event_id': event_id})}?rsvp=closed")
+        connector = "&" if "?" in detail_url else "?"
+        return redirect(f"{detail_url}{connector}rsvp=closed")
 
     if request.user in event.attendees.all():
         event.attendees.remove(request.user)
     else:
         event.attendees.add(request.user)
 
-    return redirect("profiles:event_detail", cio_id=cio_id, event_id=event_id)
+    return redirect(detail_url)
 
 def get_or_create_conversation(user1, user2):
     conversations = (
@@ -885,6 +949,7 @@ def inbox_view(request):
         return redirect('profiles:user_admin_dashboard')
 
     allowed_user_ids = get_messageable_user_ids(request.user)
+    dashboard_context = get_dashboard_context(request)
 
     conversations = request.user.conversations.all().prefetch_related("users", "messages").order_by("-created_at")
     filtered_conversations = []
@@ -971,18 +1036,18 @@ def inbox_view(request):
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
         if not content:
-            return redirect(reverse('profiles:inbox'))
+            return redirect(with_nav_params(reverse("profiles:inbox"), dashboard_context))
 
         target_conversation = selected_conversation
         if not target_conversation and selected_new_user:
             target_conversation = get_or_create_conversation(request.user, selected_new_user)
 
         if not target_conversation:
-            return redirect(reverse('profiles:inbox'))
+            return redirect(with_nav_params(reverse("profiles:inbox"), dashboard_context))
 
         recipient = target_conversation.users.exclude(id=request.user.id).first()
         if not recipient or recipient.id not in allowed_user_ids:
-            return redirect(reverse('profiles:inbox'))
+            return redirect(with_nav_params(reverse("profiles:inbox"), dashboard_context))
 
         message = Message.objects.create(
             conversation=target_conversation,
@@ -999,7 +1064,9 @@ def inbox_view(request):
             text=f"{request.user.username} sent you a message",
         )
 
-        return redirect(f"{reverse('profiles:inbox')}?conversation={target_conversation.id}#chat-bottom")
+        return redirect(
+            f"{reverse('profiles:inbox')}?dashboard={dashboard_context}&conversation={target_conversation.id}#chat-bottom"
+        )
 
     return render(
         request,
@@ -1013,6 +1080,7 @@ def inbox_view(request):
             "selected_messages": selected_messages,
             "selected_conversation_id": selected_conversation.id if selected_conversation else None,
             "selected_new_user_id": selected_new_user.id if selected_new_user else None,
+            "dashboard_context": dashboard_context,
             "unread_notifications_count": Notification.objects.filter(
                 recipient=request.user,
                 is_read=False,
@@ -1035,7 +1103,8 @@ def start_chat_view(request, user_id):
     if other_user.id not in allowed_user_ids:
         return redirect("profiles:inbox")
 
-    return redirect(f"{reverse('profiles:inbox')}?new_user={other_user.id}")
+    dashboard_context = get_dashboard_context(request)
+    return redirect(f"{reverse('profiles:inbox')}?dashboard={dashboard_context}&new_user={other_user.id}")
 
 @login_required
 def notifications_view(request):
@@ -1048,8 +1117,11 @@ def notifications_view(request):
         recipient=request.user
     ).select_related("sender", "conversation", "message", "event")
 
+    dashboard_context = get_dashboard_context(request)
+
     return render(request, "profiles/notifications.html", {
         "notifications": notifications,
+        "dashboard_context": dashboard_context,
     })
 
 
@@ -1067,17 +1139,30 @@ def open_notification_view(request, notification_id):
     notification.is_read = True
     notification.save(update_fields=["is_read"])
 
-    if notification.conversation_id:
-        return redirect(f"{reverse('profiles:inbox')}?conversation={notification.conversation_id}")
+    dashboard_context = get_dashboard_context(request)
 
-    if notification.event_id:
+    if notification.conversation_id:
         return redirect(
-            "profiles:event_detail",
-            cio_id=notification.event.cio_id,
-            event_id=notification.event_id,
+            f"{reverse('profiles:inbox')}?dashboard={dashboard_context}&conversation={notification.conversation_id}"
         )
 
-    return redirect("profiles:notifications")
+    if notification.event_id:
+        source = "member" if dashboard_context == "member" else "cio"
+        return redirect(
+            with_nav_params(
+                reverse(
+                    "profiles:event_detail",
+                    kwargs={
+                        "cio_id": notification.event.cio_id,
+                        "event_id": notification.event_id,
+                    },
+                ),
+                dashboard_context,
+                source,
+            )
+        )
+
+    return redirect(with_nav_params(reverse("profiles:notifications"), dashboard_context))
 
 
 @login_required
@@ -1090,7 +1175,8 @@ def mark_all_notifications_read(request):
         is_read=False
     ).update(is_read=True)
 
-    return redirect("profiles:notifications")
+    dashboard_context = get_dashboard_context(request)
+    return redirect(with_nav_params(reverse("profiles:notifications"), dashboard_context))
 
 @login_required
 def calendar_view(request):
@@ -1109,7 +1195,10 @@ def calendar_view(request):
         is_read=False
     ).count()
 
+    dashboard_context = get_dashboard_context(request)
+
     return render(request, "profiles/calendar.html", {
         "events": user_events,
         "unread_notifications_count": unread_notifications_count,
+        "dashboard_context": dashboard_context,
     })

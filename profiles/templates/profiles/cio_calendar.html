@@ -10,7 +10,11 @@
                 <h1>CIO Centralized Calendar</h1>
                 <p class="subtitle">All upcoming events across your CIO organizations.</p>
             </div>
-            <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
+            {% if dashboard_context == "member" %}
+                <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+            {% else %}
+                <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
+            {% endif %}
         </div>
     </section>
 
@@ -36,7 +40,7 @@
 
                                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                                         <a class="btn btn-secondary" href="{% url 'profiles:edit_event' event.cio.id event.id %}">Edit</a>
-                                        <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">View</a>
+                                        <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}?dashboard={{ dashboard_context }}&source=calendar">View</a>
                                     </div>
                                 </div>
                             </div>
@@ -71,7 +75,7 @@
                                 <td>{{ event.cio.name }}</td>
                                 <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
                                 <td>
-                                    <a class="btn btn-secondary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">Open</a>
+                                    <a class="btn btn-secondary" href="{% url 'profiles:event_detail' event.cio.id event.id %}?dashboard={{ dashboard_context }}&source=calendar">Open</a>
                                 </td>
                             </tr>
                         {% endfor %}

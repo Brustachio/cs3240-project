@@ -98,7 +98,7 @@
                                                 <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                                                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ item.id }}">View</a>
                                                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' item.id %}">Settings</a>
-                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' item.id %}">Enter</a>
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' item.id %}?dashboard=exec&source=cio">Enter</a>
                                                 </div>
                                             </td>
                                         </tr>
@@ -205,12 +205,12 @@
                     <p class="subtitle">Module shortcuts for your executive tools.</p>
 
                     <div class="action-grid">
-                        <a class="action-link" href="{% url 'profiles:inbox' %}" aria-label="Open Messages">
+                        <a class="action-link" href="{% url 'profiles:inbox' %}?dashboard=exec" aria-label="Open Messages">
                             <div class="action-title">Messages</div>
                             <div class="action-sub">Open the merged chat screen and reply to members.</div>
                         </a>
 
-                        <a class="action-link" href="{% url 'profiles:notifications' %}" aria-label="Open Notifications">
+                        <a class="action-link" href="{% url 'profiles:notifications' %}?dashboard=exec" aria-label="Open Notifications">
                             <div class="action-title">
                                 Notifications
                                 {% if unread_notifications_count > 0 %}
@@ -232,18 +232,18 @@
                             </a>
                         {% endif %}
 
-                        <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="Open My Calendar">
+                        <a class="action-link" href="{% url 'profiles:calendar' %}?dashboard=exec" aria-label="Open My Calendar">
                             <div class="action-title">My Calendar</div>
                             <div class="action-sub">Review events you have RSVP’d to across organizations.</div>
                         </a>
 
-                        <a class="action-link" href="{% url 'profiles:cio_calendar' %}" aria-label="Open CIO Calendar">
+                        <a class="action-link" href="{% url 'profiles:cio_calendar' %}?dashboard=exec" aria-label="Open CIO Calendar">
                             <div class="action-title">CIO Calendar</div>
                             <div class="action-sub">View all upcoming events across all your CIOs in one place.</div>
                         </a>
 
                         {% if cio %}
-                            <a class="action-link" href="{% url 'profiles:cio_detail' cio.id %}" aria-label="Manage Events">
+                            <a class="action-link" href="{% url 'profiles:cio_detail' cio.id %}?dashboard=exec&source=cio" aria-label="Manage Events">
                                 <div class="action-title">Manage Events</div>
                                 <div class="action-sub">Create, edit, and publish upcoming events.</div>
                             </a>
