@@ -45,7 +45,7 @@
             </form>
 
             {% if can_manage_event %}
-                <a class="btn btn-secondary" href="{% url 'profiles:edit_event' cio.id event.id %}">Edit Event</a>
+                <a class="btn btn-secondary" href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">Edit Event</a>
             {% endif %}
 
             <a class="btn btn-secondary"

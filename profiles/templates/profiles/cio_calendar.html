@@ -39,7 +39,7 @@
                                     </div>
 
                                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                        <a class="btn btn-secondary" href="{% url 'profiles:edit_event' event.cio.id event.id %}">Edit</a>
+                                        <a class="btn btn-secondary" href="{% url 'profiles:edit_event' event.cio.id event.id %}?dashboard={{ dashboard_context }}">Edit</a>
                                         <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}?dashboard={{ dashboard_context }}&source=calendar">View</a>
                                     </div>
                                 </div>
