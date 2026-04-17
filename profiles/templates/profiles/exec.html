@@ -58,7 +58,7 @@
                         {% else %}
                             <a class="btn btn-primary" href="{% url 'profiles:cio_settings_redirect' %}">CIO Settings</a>
                         {% endif %}
-                        <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Messages</a>
+                        <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}?dashboard=exec">Messages</a>
                         <a class="btn btn-secondary" href="{% url 'profiles:create_cio' %}">Create New CIO</a>
                         <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
                     </div>

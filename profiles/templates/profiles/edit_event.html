@@ -12,7 +12,7 @@
         <div class="alert">{{ error }}</div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data" action="{% url 'profiles:edit_event' cio_id=cio.id event_id=event.id %}">
+        <form method="post" enctype="multipart/form-data" action="{% url 'profiles:edit_event' cio_id=cio.id event_id=event.id %}?dashboard={{ dashboard_context }}">
             {% csrf_token %}
 
             <div class="field">
@@ -55,8 +55,12 @@
 
             <div class="btn-row">
                 <button class="btn btn-primary" type="submit">Save Changes</button>
-                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
-                <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard={{ dashboard_context }}&source=cio">Cancel</a>
+                {% if dashboard_context == "member" %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                {% endif %}
             </div>
         </form>
     </section>

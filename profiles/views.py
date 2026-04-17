@@ -471,27 +471,30 @@ def promote_event_view(request, cio_id, event_id):
     if request.user.profile.role != "cio":
         return redirect("profiles:profile")
 
+    dashboard_context = get_dashboard_context(request)
+    cio_detail_base_url = reverse("profiles:cio_detail", kwargs={"cio_id": cio_id})
+
     if request.method != "POST":
-        return redirect("profiles:cio_detail", cio_id=cio_id)
+        return redirect(with_nav_params(cio_detail_base_url, dashboard_context, "cio"))
 
     cio = get_object_or_404(CIO, id=cio_id, created_by=request.user)
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
     if event.date <= timezone.now():
-        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=past")
+        return redirect(f"{with_nav_params(cio_detail_base_url, dashboard_context, 'cio')}&promote=past")
 
     if cio.status != "public":
-        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=private")
+        return redirect(f"{with_nav_params(cio_detail_base_url, dashboard_context, 'cio')}&promote=private")
 
     allowed, _ = can_promote_event(cio)
     if not allowed and not event.is_promoted:
-        return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=limit")
+        return redirect(f"{with_nav_params(cio_detail_base_url, dashboard_context, 'cio')}&promote=limit")
 
     event.is_promoted = True
     event.promoted_at = timezone.now()
     event.save(update_fields=["is_promoted", "promoted_at"])
 
-    return redirect(f"{reverse('profiles:cio_detail', kwargs={'cio_id': cio_id})}?promote=ok")
+    return redirect(f"{with_nav_params(cio_detail_base_url, dashboard_context, 'cio')}&promote=ok")
 
 @login_required
 def approve_membership(request, membership_id):
@@ -618,6 +621,7 @@ def cio_detail(request, cio_id):
         return redirect('profiles:user_admin_dashboard')
     
     cio = get_object_or_404(CIO, id=cio_id)
+    dashboard_context = get_dashboard_context(request)
     is_cio_owner = (
         request.user.profile.role == "cio"
         and request.user == cio.created_by
@@ -631,9 +635,11 @@ def cio_detail(request, cio_id):
         ).first()
 
         if not membership:
-            if request.user.profile.role != "member":
-                return redirect("profiles:profile")
-            return redirect("profiles:member")
+            if dashboard_context == "member":
+                return redirect("profiles:member")
+            if request.user.profile.role == "cio":
+                return redirect("profiles:exec")
+            return redirect("profiles:profile")
 
     now = timezone.now()
     upcoming_events = Event.objects.filter(cio=cio, date__gte=now).order_by("date")
@@ -645,8 +651,6 @@ def cio_detail(request, cio_id):
         can_promote, promotions_left = can_promote_event(cio)
 
     promote_status = request.GET.get("promote")
-    dashboard_context = get_dashboard_context(request)
-
     return render(request, "profiles/cio_detail.html", {
         "cio": cio,
         "upcoming_events": upcoming_events,
@@ -673,6 +677,13 @@ def create_event(request, cio_id):
     if cio.created_by != request.user:
         return redirect("profiles:exec")
 
+    dashboard_context = get_dashboard_context(request)
+    cio_detail_url = with_nav_params(
+        reverse("profiles:cio_detail", kwargs={"cio_id": cio.id}),
+        dashboard_context,
+        "cio",
+    )
+
     if request.method == "POST":
         title = request.POST.get("title")
         description = request.POST.get("description")
@@ -685,6 +696,7 @@ def create_event(request, cio_id):
                 {
                     "cio": cio,
                     "error": "Title and date are required.",
+                    "dashboard_context": dashboard_context,
                 },
             )
 
@@ -697,6 +709,7 @@ def create_event(request, cio_id):
                     "cio": cio,
                     "error": "Please provide a valid date and time.",
                     "min_date_input": current_local_datetime_input(),
+                    "dashboard_context": dashboard_context,
                 },
             )
 
@@ -708,6 +721,7 @@ def create_event(request, cio_id):
                     "cio": cio,
                     "error": "Event date and time must be in the future.",
                     "min_date_input": current_local_datetime_input(),
+                    "dashboard_context": dashboard_context,
                 },
             )
 
@@ -719,7 +733,7 @@ def create_event(request, cio_id):
             host=request.user,
         )
 
-        return redirect("profiles:cio_detail", cio_id=cio.id)
+        return redirect(cio_detail_url)
 
     return render(
         request,
@@ -727,6 +741,7 @@ def create_event(request, cio_id):
         {
             "cio": cio,
             "min_date_input": current_local_datetime_input(),
+            "dashboard_context": dashboard_context,
         },
     )
 
@@ -746,10 +761,11 @@ def user_can_access_cio_events(user, cio):
     ).exists()
 
 
-def redirect_forbidden_cio_access(user):
-    if user.profile.role == "member":
+def redirect_forbidden_cio_access(request):
+    dashboard_context = get_dashboard_context(request)
+    if dashboard_context == "member":
         return redirect("profiles:member")
-    if user.profile.role == "cio":
+    if request.user.profile.role == "cio":
         return redirect("profiles:exec")
     return redirect("profiles:profile")
 
@@ -768,6 +784,13 @@ def edit_event(request, cio_id, event_id):
         return redirect("profiles:exec")
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
+    dashboard_context = get_dashboard_context(request)
+    cio_detail_url = with_nav_params(
+        reverse("profiles:cio_detail", kwargs={"cio_id": cio.id}),
+        dashboard_context,
+        "cio",
+    )
+
     if request.method == "POST":
         title = request.POST.get("title")
         description = request.POST.get("description")
@@ -781,6 +804,7 @@ def edit_event(request, cio_id, event_id):
                     "cio": cio,
                     "event": event,
                     "error": "Title and date are required.",
+                    "dashboard_context": dashboard_context,
                 },
             )
         event.host = request.user
@@ -794,6 +818,7 @@ def edit_event(request, cio_id, event_id):
                     "event": event,
                     "error": "Please provide a valid date and time.",
                     "min_date_input": current_local_datetime_input(),
+                    "dashboard_context": dashboard_context,
                 },
             )
         if event_date <= timezone.now():
@@ -805,13 +830,14 @@ def edit_event(request, cio_id, event_id):
                     "event": event,
                     "error": "Event date and time must be in the future.",
                     "min_date_input": current_local_datetime_input(),
+                    "dashboard_context": dashboard_context,
                 },
             )
         event.title = title
         event.description = description
         event.date = event_date
         event.save()
-        return redirect("profiles:cio_detail", cio_id=cio.id)
+        return redirect(cio_detail_url)
     return render(
         request,
         "profiles/edit_event.html",
@@ -819,6 +845,7 @@ def edit_event(request, cio_id, event_id):
             "cio": cio,
             "event": event,
             "min_date_input": current_local_datetime_input(),
+            "dashboard_context": dashboard_context,
         },
     )
 
@@ -830,7 +857,7 @@ def event_detail(request, cio_id, event_id):
     
     cio = get_object_or_404(CIO, id=cio_id)
     if not user_can_access_cio_events(request.user, cio):
-        return redirect_forbidden_cio_access(request.user)
+        return redirect_forbidden_cio_access(request)
 
     event = get_object_or_404(Event, id=event_id, cio=cio)
 
@@ -901,7 +928,7 @@ def rsvp_event(request, cio_id, event_id):
 
     cio = get_object_or_404(CIO, id=cio_id)
     if not user_can_access_cio_events(request.user, cio):
-        return redirect_forbidden_cio_access(request.user)
+        return redirect_forbidden_cio_access(request)
     
     event = get_object_or_404(Event, id=event_id, cio_id=cio_id)
 
@@ -1095,15 +1122,15 @@ def start_chat_view(request, user_id):
         return redirect('profiles:user_admin_dashboard')
     
     other_user = get_object_or_404(User, id=user_id)
+    dashboard_context = get_dashboard_context(request)
 
     if other_user == request.user:
-        return redirect("profiles:inbox")
+        return redirect(with_nav_params(reverse("profiles:inbox"), dashboard_context))
 
     allowed_user_ids = get_messageable_user_ids(request.user)
     if other_user.id not in allowed_user_ids:
-        return redirect("profiles:inbox")
+        return redirect(with_nav_params(reverse("profiles:inbox"), dashboard_context))
 
-    dashboard_context = get_dashboard_context(request)
     return redirect(f"{reverse('profiles:inbox')}?dashboard={dashboard_context}&new_user={other_user.id}")
 
 @login_required

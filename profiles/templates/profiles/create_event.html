@@ -56,8 +56,12 @@
 
                 <div class="btn-row">
                     <button class="btn btn-primary" type="submit">Create Event</button>
-                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
-                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard={{ dashboard_context }}&source=cio">Cancel</a>
+                    {% if dashboard_context == "member" %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                    {% else %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                    {% endif %}
                 </div>
             </form>
         </section>
