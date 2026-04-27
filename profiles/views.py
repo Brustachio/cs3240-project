@@ -1,3 +1,9 @@
+# AI Citation
+# Description: Dashboard and event management views
+# AI Use: Generated with GitHub Copilot on 2026-03-29.
+#   Prompt: "Build executive and member dashboards with CIO selection, join requests, settings, and event management"
+# Notes: Role-based access control, context assembly, CRUD for memberships and events
+
 from datetime import datetime
 from datetime import timedelta
 

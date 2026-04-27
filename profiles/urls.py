@@ -1,3 +1,9 @@
+# AI Citation
+# Description: Profiles app URL routes
+# AI Use: Generated with GitHub Copilot on 2026-03-29.
+#   Prompt: "Create routes for dashboards, CIO settings, events, and membership approval"
+# Notes: Multi-CIO selection, membership approval/rejection, event management
+
 from django.urls import path
 from . import views
 from django.contrib.auth.views import LogoutView
