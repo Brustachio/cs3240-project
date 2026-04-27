@@ -1,3 +1,15 @@
+# AI Citation
+# Description: Dashboard and event management views
+# AI Use: Generated with GitHub Copilot on 2026-03-29.
+#   Prompt: "Build executive and member dashboards with CIO selection, join requests, settings, and event management"
+# Notes: Role-based access control, context assembly, CRUD for memberships and events
+
+# AI Citation
+# Description: CIO access control and deployment update
+# AI Use: Modified with GitHub Copilot on 2026-04-13.
+#   Prompt: "Restrict CIO dashboard actions to CIO user types only and update deployment handling for production migrations."
+# Notes: Added role-aware checks for CIO detail and event creation flows.
+
 from datetime import datetime
 from datetime import timedelta
 

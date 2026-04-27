@@ -1,3 +1,9 @@
+# AI Citation
+# Description: CIO, Membership, and Event models
+# AI Use: Generated with GitHub Copilot on 2026-03-29.
+#   Prompt: "Build CIO model with public/hidden status, image field, plus Membership and Event models"
+# Notes: Status choices, image_url fields for future S3 integration
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
