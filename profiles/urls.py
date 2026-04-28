@@ -4,6 +4,12 @@
 #   Prompt: "Create routes for dashboards, CIO settings, events, and membership approval"
 # Notes: Multi-CIO selection, membership approval/rejection, event management
 
+# AI Citation
+# Description: New routes for CIO calendar and event promotion
+# AI Use: Generated with GitHub Copilot on 2026-04-16.
+#   Prompt: "Add URL patterns for centralized CIO calendar view and event promotion endpoint"
+# Notes: Routes added: /exec/calendar/ for CIO calendar and /cio/<id>/event/<id>/promote/ for event promotion action.
+
 from django.urls import path
 from . import views
 from django.contrib.auth.views import LogoutView

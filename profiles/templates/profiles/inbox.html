@@ -2,11 +2,18 @@
 AI Citation
 Description: Messages inbox page
 AI Use: Modified with GitHub Copilot on 2026-04-13.
-    Prompt: "Can you remove the 'chat with' and just have the name of the person 
+    Prompt: "Can you remove the 'chat with' and just have the name of the person"
+
+AI Citation
+Description: Message timestamp localization and no-JavaScript scroll positioning
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+  Prompt: "Show message timestamps in user's local timezone with timezone abbreviation, fix messaging visibility to only show users from shared CIO context, implement anchor-based scroll positioning after message send without JavaScript (use #chat-bottom fragment redirect)"
+  Notes: Added |localtime|date filter for timestamps with timezone abbreviation; Added chat-bottom anchor element inside message container for fragment navigation; Removed JavaScript-based async send in favor of anchor redirect approach. 
 Notes: Unified the chat layout, removed the chat-with label, and made dashboard navigation role-aware.
 {% endcomment %}
 
 {% extends "profiles/base.html" %}
+{% load tz %}
 
 {% block title %}Messages{% endblock %}
 
@@ -19,6 +26,9 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                 <p class="subtitle">Start new conversations or continue existing ones.</p>
             </div>
             <div class="btn-row" style="margin-top:0;">
+                <a class="btn btn-secondary" href="{% url 'profiles:notifications' %}">
+                    Notifications{% if unread_notifications_count > 0 %} ({{ unread_notifications_count }}){% endif %}
+                </a>
                 <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
                 {% if request.user.profile.role == "cio" %}
                     <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>
@@ -88,7 +98,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="chat-empty">No other users found.</div>
+                <div class="chat-empty">No other users found in your CIOs.</div>
             {% endif %}
         </aside>
 
@@ -117,7 +127,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                                             {{ message.sender.get_full_name|default:message.sender.username }}
                                         {% endif %}
                                     </span>
-                                    <span class="message-time">{{ message.timestamp|date:"M d, g:i A" }}</span>
+                                    <span class="message-time">{{ message.timestamp|localtime|date:"M d, g:i A T" }}</span>
                                 </div>
                                 <div class="message-content">{{ message.content }}</div>
                             </div>
@@ -125,9 +135,10 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% empty %}
                         <div class="chat-empty">No messages yet. Send the first one below.</div>
                     {% endfor %}
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="conversation_id" value="{{ selected_conversation.id }}">
                     <div class="field" style="margin-top:0;">
@@ -152,9 +163,10 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
 
                 <div class="chat-messages" style="margin-top:0.9rem; flex:1;">
                     <div class="chat-empty">No messages yet. Send the first one below.</div>
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="new_user_id" value="{{ selected_other_user.id }}">
                     <div class="field" style="margin-top:0;">
@@ -176,4 +188,5 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
         </section>
     </div>
 </div>
+
 {% endblock %}

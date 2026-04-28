@@ -1,3 +1,9 @@
+# AI Citation
+# Description: Regression tests for event validation, messaging visibility, roster tracking, CIO calendar, event promotion cap, and reminder notifications
+# AI Use: Generated with GitHub Copilot on 2026-04-16.
+#   Prompt: "Add regression tests to validate past event creation/RSVP blocking, messaging visibility by shared CIO, CIO users joining other CIOs, centralized CIO calendar access, promoted event feed visibility, promotion cap enforcement (3 per 7 days), and upcoming RSVP reminder creation"
+# Notes: 8 test methods covering bugs and new features; all tests passing.
+
 from datetime import timedelta
 
 from django.contrib.auth.models import User

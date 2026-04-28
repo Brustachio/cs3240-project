@@ -14,6 +14,14 @@ AI Use: Modified with GitHub Copilot on 2026-04-12.
 Notes: Added card-based layout, event tables, and role-gated controls.
 {% endcomment %}
 
+{% comment %}
+AI Citation
+Description: CIO details and event management page with promotion controls and split event sections
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+  Prompt: "Split events into Upcoming and Past sections, add event promotion controls with quota display, add CIO Calendar link, fix back navigation for non-owner CIO users"
+Notes: Separate upcoming_events (ascending) and past_events (descending) tables; promotion buttons and quota display for CIO owners; role-aware back button routing; promotion status feedback alerts.
+{% endcomment %}
+
 {% extends "profiles/base.html" %}
 
 {% block title %}{{ cio.name }} - CIO Details{% endblock %}
@@ -46,15 +54,12 @@ Notes: Added card-based layout, event tables, and role-gated controls.
 
             <div class="btn-row">
                 {% if can_manage_cio %}
-                    <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}?dashboard={{ dashboard_context }}">Create Event</a>
+                    <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}">Create Event</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
-                    <a class="btn btn-secondary" href="{% url 'profiles:cio_calendar' %}?dashboard={{ dashboard_context }}">Open CIO Calendar</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_calendar' %}">Open CIO Calendar</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
-                    {% if dashboard_context == "member" %}
-                        <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
-                    {% endif %}
                 {% else %}
-                    {% if dashboard_context == "exec" %}
+                    {% if request.user.profile.role == "cio" %}
                         <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
                     {% else %}
                         <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
@@ -97,7 +102,7 @@ Notes: Added card-based layout, event tables, and role-gated controls.
                             {% for event in upcoming_events %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}?dashboard={{ dashboard_context }}&source=cio">
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
                                             <strong>{{ event.title }}</strong>
                                         </a>
                                     </td>
@@ -107,10 +112,10 @@ Notes: Added card-based layout, event tables, and role-gated controls.
                                     {% if can_manage_cio %}
                                         <td>
                                             <a class="btn btn-secondary"
-                                               href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
                                                 Edit
                                             </a>
-                                            <form method="post" action="{% url 'profiles:promote_event' cio.id event.id %}?dashboard={{ dashboard_context }}" style="display:inline-block; margin:0 0 0 0.35rem;">
+                                            <form method="post" action="{% url 'profiles:promote_event' cio.id event.id %}" style="display:inline-block; margin:0 0 0 0.35rem;">
                                                 {% csrf_token %}
                                                 <button class="btn btn-primary" type="submit" {% if not can_promote and not event.is_promoted %}disabled{% endif %}>
                                                     {% if event.is_promoted %}Re-Promote{% else %}Promote{% endif %}
@@ -152,7 +157,7 @@ Notes: Added card-based layout, event tables, and role-gated controls.
                             {% for event in past_events %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}?dashboard={{ dashboard_context }}&source=cio">
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
                                             <strong>{{ event.title }}</strong>
                                         </a>
                                     </td>
@@ -162,7 +167,7 @@ Notes: Added card-based layout, event tables, and role-gated controls.
                                     {% if can_manage_cio %}
                                         <td>
                                             <a class="btn btn-secondary"
-                                               href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
                                                 Edit
                                             </a>
                                         </td>

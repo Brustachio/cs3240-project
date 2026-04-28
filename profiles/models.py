@@ -4,6 +4,12 @@
 #   Prompt: "Build CIO model with public/hidden status, image field, plus Membership and Event models"
 # Notes: Status choices, image_url fields for future S3 integration
 
+# AI Citation
+# Description: Event promotion fields and event reminder notification support
+# AI Use: Generated with GitHub Copilot on 2026-04-16.
+#   Prompt: "Add is_promoted and promoted_at fields to Event model, extend Notification model to support event reminders with event ForeignKey"
+# Notes: Enables event promotion tracking, rolling 7-day promotion cap enforcement, and in-app event reminder notifications for RSVPs.
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -24,8 +30,7 @@ class Profile(models.Model):
         choices=ROLE_CHOICES, 
         default='member',
         blank=True,
-        null = True
-        )
+        null = True)
     profile_picture = models.ImageField(upload_to='profile_pictures/', blank=True, null=True )
 
     # To-string method for class Profile

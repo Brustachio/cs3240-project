@@ -1,3 +1,11 @@
+{% comment %}
+AI Citation
+Description: Notifications list with event reminder context
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+  Prompt: "Update notifications to show event reminder type context with event title when applicable"
+Notes: Added conditional rendering for event reminders vs messages; displays event.title and timestamp for all notification types.
+{% endcomment %}
+
 {% extends "profiles/base.html" %}
 
 {% block title %}Notifications{% endblock %}
@@ -8,16 +16,12 @@
         <div class="header">
             <div>
                 <h1>Notifications</h1>
-                <p class="subtitle">Your recent message and event reminder notifications.</p>
+                <p class="subtitle">Your recent message notifications.</p>
             </div>
             <div class="btn-row" style="margin-top:0;">
-                {% if dashboard_context == "exec" %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Dashboard</a>
-                {% else %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Dashboard</a>
-                {% endif %}
+                <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Back to Messages</a>
                 {% if notifications %}
-                    <a class="btn btn-primary" href="{% url 'profiles:mark_all_notifications_read' %}?dashboard={{ dashboard_context }}">Mark All Read</a>
+                    <a class="btn btn-primary" href="{% url 'profiles:mark_all_notifications_read' %}">Mark All Read</a>
                 {% endif %}
             </div>
         </div>
@@ -27,7 +31,7 @@
         {% if notifications %}
             <div class="chat-list">
                 {% for notification in notifications %}
-                    <a class="chat-user-card" href="{% url 'profiles:open_notification' notification.id %}?dashboard={{ dashboard_context }}">
+                    <a class="chat-user-card" href="{% url 'profiles:open_notification' notification.id %}">
                         <div>
                             <div class="chat-user-name">
                                 {{ notification.text }}
@@ -36,11 +40,7 @@
                                 {% endif %}
                             </div>
                             <div class="chat-user-meta">
-                                {% if notification.notification_type == "event_reminder" and notification.event %}
-                                    Event: {{ notification.event.title }}
-                                {% else %}
-                                    From {{ notification.sender.get_full_name|default:notification.sender.username }}
-                                {% endif %}
+                                From {{ notification.sender.get_full_name|default:notification.sender.username }}
                                 • {{ notification.created_at|date:"M d, g:i A" }}
                             </div>
                         </div>

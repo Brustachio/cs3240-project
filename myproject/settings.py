@@ -32,7 +32,7 @@ SECRET_KEY = 'django-insecure-zytsrx9e9j8l2@v1l!3ox1yh8$*ca*-4olc()g6dqvg+0v9#4z
 DEBUG = True
 
 ALLOWED_HOSTS = ['uva-cio-fe058471845c.herokuapp.com', '127.0.0.1', 'localhost']
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
 
 # Application definition
 
@@ -119,6 +119,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
+# AI Citation: Changed from UTC to America/New_York on 2026-04-16 to show message and event times in user's local Eastern timezone.
 TIME_ZONE = 'America/New_York'
 
 USE_I18N = True

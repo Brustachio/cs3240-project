@@ -3,6 +3,13 @@ AI Citation
 Description: Member dashboard
 AI Use: Generated with GitHub Copilot on 2026-03-29.
     Prompt: "Create member dashboard with searchable public CIO list and join request actions"
+
+AI Citation
+Description: Event validation, promoted events feed, account management sidebar, notifications badge
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+  Prompt: "Add event datetime min constraints, promoted public events feed card below Available CIOs, restructure Account card as action subcards with role-aware buttons (Swap to CIO/Log Out), add red unread notification count badge to Notifications action card, fix message send scroll to anchor inside message pane without JavaScript"
+  Notes: Added min attribute for datetime-local inputs, promoted events table with View actions, Account card with Edit Profile + role-conditional dashboard swap or logout, notification badge styling.
+{% endcomment %}
 Notes: Public CIO filtering, membership status display, pending/approved/rejected tracking
 {% endcomment %}
 
@@ -20,77 +27,163 @@ Notes: Reworked into a two-column dashboard layout with sidebar quick actions.
 
 {% block content %}
     <div class="container">
-        <section class="card">
-            <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <h1>Member Dashboard</h1>
-                    <p class="subtitle">Hello, {{ user.get_full_name|default:user.username }}. Browse and explore available CIO organizations.
-                    </p>
-            </div>
-            <div style="display:flex; align-items:center; gap:12px;">
-                <a class="btn btn-primary" href="{% url 'profiles:calendar' %}">View My Calendar</a>
-                <span class="badge">Member</span>
-            </div>
+        <div class="row">
+            <main class="col-main">
+                <section class="card">
+                    <div class="header">
+                        <div>
+                            <h1>Member Dashboard</h1>
+                            <p class="subtitle">Hello, {{ user.get_full_name|default:user.username }}. Browse and explore available CIO organizations.</p>
+                        </div>
+                        <span class="badge">Member</span>
+                    </div>
+
+                    <form method="get" action="">
+                        <div class="field">
+                            <label for="q">Search CIOs</label>
+                            <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search by name...">
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" type="submit">Search</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h3>Available CIOs</h3>
+                    <p class="subtitle">Organizations you can view and request access to.</p>
+
+                    {% if cios %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Created</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cio in cios %}
+                                        <tr>
+                                            <td>{{ cio.name }}</td>
+                                            <td>{{ cio.description|default:"-" }}</td>
+                                            <td>{{ cio.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                {% if cio.user_status == "approved" %}
+                                                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
+                                                {% elif cio.user_status == "pending" %}
+                                                    <span class="hint">Pending...</span>
+                                                {% else %}
+                                                    <form method="post" action="{% url 'profiles:request_join' cio.id %}" style="margin:0;">
+                                                        {% csrf_token %}
+                                                        <button class="btn btn-secondary" type="submit">Request to Join</button>
+                                                    </form>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</div>
+                    {% endif %}
+                </section>
+
+                <section class="card">
+                    <h3>Promoted Public Events</h3>
+                    <p class="subtitle">Featured events from public CIOs happening soon.</p>
+
+                    {% if promoted_events %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>CIO</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in promoted_events %}
+                                        <tr>
+                                            <td>{{ event.title }}</td>
+                                            <td>{{ event.cio.name }}</td>
+                                            <td>{{ event.date|date:"M d, Y • g:i A" }}</td>
+                                            <td>
+                                                <a class="btn btn-primary" href="{% url 'profiles:event_detail' event.cio.id event.id %}">View</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">No promoted public events right now.</div>
+                    {% endif %}
+                </section>
+            </main>
+
+            <aside class="col-side">
+                <section class="card">
+                    <h3>Quick Actions</h3>
+                    <p class="subtitle">Quick access to your member tools.</p>
+
+                    <div class="action-grid">
+                        <a class="action-link" href="{% url 'profiles:inbox' %}" aria-label="Open Messages">
+                            <div class="action-title">Messages</div>
+                            <div class="action-sub">Check and reply to your messages.</div>
+                        </a>
+
+                        <a class="action-link" href="{% url 'profiles:notifications' %}">
+                            <div class="action-title">
+                                Notifications
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="notification-count-badge">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="action-sub">View your recent message alerts.</div>
+                        </a>
+
+                        <a class="action-link" href="{% url 'profiles:calendar' %}" aria-label="View Your Calendar">
+                            <div class="action-title">View My Calendar</div>
+                            <div class="action-sub">See all upcoming events and meetings.</div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>Account</h3>
+                    <p class="subtitle">Manage your profile and dashboard access.</p>
+                    {% if cio_request and cio_request.status == 'pending' %}
+                        <div class="empty" style="margin-bottom:0.85rem;">Your CIO request is pending review.</div>
+                    {% elif cio_request and cio_request.status == 'rejected' %}
+                        <div class="empty" style="margin-bottom:0.85rem;">Your CIO request was rejected. You can submit another request.</div>
+                    {% endif %}
+
+                    <div class="action-grid">
+                        <a class="action-link" href="{% url 'profiles:profile' %}" aria-label="Edit Profile">
+                            <div class="action-title">Edit Profile</div>
+                            <div class="action-sub">Update your photo and personal account settings.</div>
+                        </a>
+
+                        {% if request.user.profile.role == "cio" %}
+                            <a class="action-link" href="{% url 'profiles:exec' %}" aria-label="Swap to CIO Dashboard">
+                                <div class="action-title">Swap to CIO Dashboard</div>
+                                <div class="action-sub">Return to executive tools for your organizations.</div>
+                            </a>
+                        {% else %}
+                            <a class="action-link" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log Out">
+                                <div class="action-title">Log Out</div>
+                                <div class="action-sub">Sign out of your account securely.</div>
+                            </a>
+                        {% endif %}
+                    </div>
+                </section>
+            </aside>
         </div>
-
-            <form method="get" action="">
-                <div class="field">
-                    <label for="q">Search CIOs</label>
-                    <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search by name...">
-                </div>
-                <div class="btn-row">
-                    <button class="btn btn-primary" type="submit">Search</button>
-                </div>
-            </form>
-        </section>
-
-        <section class="card">
-            <h3>Available CIOs</h3>
-            <p class="subtitle">Organizations you can view and request access to.</p>
-
-            {% if cios %}
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Created</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for cio in cios %}
-                                <tr>
-                                    <td>{{ cio.name }}</td>
-                                    <td>{{ cio.description|default:"-" }}</td>
-                                    <td>{{ cio.created_at|date:"M d, Y" }}</td>
-                                    <td>
-                                        {% if cio.user_status == "approved" %}
-                                            <a href="{% url 'profiles:cio_detail' cio.id %}">Enter</a>
-                                        {% elif cio.user_status == "pending" %}
-                                            <span class="hint">Pending...</span>
-                                        {% else %}
-                                            <form method="post" action="{% url 'profiles:request_join' cio.id %}" style="margin:0;">
-                                                {% csrf_token %}
-                                                <button class="btn btn-secondary" type="submit">Request to Join</button>
-                                            </form>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% else %}
-                <div class="empty">No CIOs found{% if query %} matching "{{ query }}"{% endif %}.</div>
-            {% endif %}
-
-            <div class="btn-row">
-                <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
-                <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>
-                <a class="btn btn-secondary" href="{% url 'profiles:inbox' %}">Messages</a>
-            </div>
-        </section>
     </div>
 {% endblock %}
