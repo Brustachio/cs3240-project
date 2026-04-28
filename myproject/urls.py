@@ -17,11 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from profiles import views as profile_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/3rdparty/login/cancelled/', RedirectView.as_view(url='/accounts/login/', permanent=False)),
     path('accounts/', include('allauth.urls')),
     path('profile/', include('profiles.urls')),
-    path('', RedirectView.as_view(url='/profile/', permanent=False)),
+    path('home/', profile_views.home_view, name='home'),
+    path('', RedirectView.as_view(url='home/', permanent=False)),
 ]
