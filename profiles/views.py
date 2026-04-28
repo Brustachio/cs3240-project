@@ -1048,6 +1048,31 @@ def get_user_avatar_url(user):
     return None
 
 
+def get_relationship_label(current_user, other_user):
+   
+    user_cio_ids = get_user_related_cio_ids(current_user)
+    if not user_cio_ids:
+        return None
+
+    owned = CIO.objects.filter(
+        id__in=user_cio_ids, created_by=other_user
+    ).order_by("name")
+    if owned.exists():
+        names = ", ".join(c.name for c in owned)
+        return f"Your exec · {names}"
+
+    member = CIO.objects.filter(
+        id__in=user_cio_ids,
+        membership__user=other_user,
+        membership__status="approved",
+    ).order_by("name").distinct()
+    if member.exists():
+        names = ", ".join(c.name for c in member)
+        return f"Both in: {names}"
+
+    return None
+
+
 @login_required
 def inbox_view(request):
     if request.user.profile.role == 'admin':
@@ -1138,6 +1163,11 @@ def inbox_view(request):
         selected_other_user = selected_new_user
         selected_other_user_avatar_url = get_user_avatar_url(selected_new_user)
 
+    selected_other_user_relationship = (
+        get_relationship_label(request.user, selected_other_user)
+        if selected_other_user else None
+    )
+
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
         if not content:
@@ -1182,6 +1212,7 @@ def inbox_view(request):
             "selected_conversation": selected_conversation,
             "selected_other_user": selected_other_user,
             "selected_other_user_avatar_url": selected_other_user_avatar_url,
+            "selected_other_user_relationship": selected_other_user_relationship,
             "selected_messages": selected_messages,
             "selected_conversation_id": selected_conversation.id if selected_conversation else None,
             "selected_new_user_id": selected_new_user.id if selected_new_user else None,
