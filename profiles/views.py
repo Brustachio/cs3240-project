@@ -264,6 +264,30 @@ def member_view(request):
 
     memberships = Membership.objects.filter(user=request.user)
     membership_map = {m.cio_id: m.status for m in memberships}
+
+    # Source / AI Citation
+    # Description: Member dashboard "Owned Clubs" display section
+    # Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+    # AI Use: Generated with Claude during development.
+    #   Prompt 1: "Analyze the codebase. I want to implement an Owned Clubs section. How do you think I should approach it?"
+    #   Prompt 2: "Make a skeleton for this new feature without changing any existing logic."
+    # Notes: Modified to match existing member dashboard logic, ensured owned clubs are excluded from Available CIOs, and preserved all existing behavior.
+    owned_clubs = list(CIO.objects.filter(created_by=request.user))
+    owned_club_ids = {cio.id for cio in owned_clubs}
+
+    # Source / AI Citation
+    # Description: Member dashboard "My Clubs" display section
+    # Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+    # AI Use: Generated with Claude during development.
+    #   Prompt 1: "Analyze the codebase. I want to implement a My Clubs section. How do you think I should approach it?"
+    #   Prompt 2: "Make a skeleton for this new feature without changing unrelated logic."
+    # Notes: Modified to match existing member dashboard logic, template structure, styling, and approved membership behavior.
+    approved_memberships = Membership.objects.filter(
+        user=request.user, status="approved"
+    ).select_related("cio")
+    my_clubs = [m.cio for m in approved_memberships]
+    my_club_ids = {m.cio_id for m in approved_memberships}
+    cios = cios.exclude(id__in=my_club_ids | owned_club_ids)
     cio_request = CIORequest.objects.filter(user=request.user).order_by("-created_at").first()
     ensure_upcoming_event_reminders(request.user)
 
@@ -290,6 +314,8 @@ def member_view(request):
         'cio_request': cio_request,
         'promoted_events': promoted_events,
         'unread_notifications_count': unread_notifications_count,
+        'my_clubs': my_clubs,
+        'owned_clubs': owned_clubs,
     })
 
 
