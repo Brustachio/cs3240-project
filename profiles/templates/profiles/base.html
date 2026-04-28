@@ -27,8 +27,21 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             --border: #d8deea;
             --text: #172033;
             --muted: #5a6780;
-            --primary: #0b57d0;
-            --primary-soft: #e7f0ff;
+            --primary: #2f6ce0;
+            --primary-strong: #275ec1;
+            --primary-start: #3c7bea;
+            --primary-soft: #e5efff;
+            --primary-surface: #f5f9ff;
+            --primary-border: #bfd0f3;
+            --primary-border-strong: #c6d5f5;
+            --auth-shell-border: #d7def0;
+            --auth-shell-bg: #fdfdff;
+            --auth-panel-bg: linear-gradient(180deg, #f9fcff 0%, #f5f8fd 100%);
+            --auth-logo-start: #367cef;
+            --auth-logo-end: #4b8ffc;
+            --auth-focus-border: #377df0;
+            --auth-divider: #d4ddef;
+            --auth-hero-grad: linear-gradient(145deg, #b5ddff 8%, #7eb9ee 42%, #5888df 62%, #c6a9ee 84%, #efb3db 100%);
             --success-soft: #e8f8ef;
             --danger: #b42318;
             --danger-soft: #fff0ef;
@@ -43,7 +56,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             margin: 0;
             font-family: "Segoe UI", Tahoma, sans-serif;
             color: var(--text);
-            background: linear-gradient(180deg, #f9fbff 0%, #eef3fb 100%);
+            background: linear-gradient(180deg, #f9fcff 0%, #f5f8fd 100%);
         }
 
         .container {
@@ -114,13 +127,29 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             display: inline-block;
             background: var(--primary-soft);
             color: var(--primary);
-            border: 1px solid #c6d8ff;
+            border: 1px solid var(--primary-border-strong);
             border-radius: 999px;
             font-size: 0.76rem;
             padding: 0.25rem 0.65rem;
             font-weight: 600;
             letter-spacing: 0.01em;
             text-transform: uppercase;
+        }
+
+        .notification-count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            margin-left: 0.45rem;
+            border-radius: 999px;
+            background: #d92d20;
+            color: #ffffff;
+            font-size: 0.75rem;
+            line-height: 1;
+            font-weight: 700;
         }
 
         .meta-grid {
@@ -131,7 +160,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
         }
 
         .meta-item {
-            background: #f8faff;
+            background: var(--primary-surface);
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 0.65rem 0.75rem;
@@ -171,7 +200,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
         }
 
         .table thead th {
-            background: #f5f8ff;
+            background: var(--primary-surface);
             font-size: 0.82rem;
             color: #31415f;
             text-transform: uppercase;
@@ -250,18 +279,18 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
 
         .btn:hover {
             background: #f5f7fa;
-            border-color: #b2c6f6;
+            border-color: var(--primary-border);
         }
 
         .btn-primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary-start), var(--primary));
             color: #fff;
             border-color: var(--primary);
         }
 
         .btn-primary:hover {
-            background: #0a4bb8;
-            border-color: #0a4bb8;
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-strong));
+            border-color: var(--primary-strong);
         }
 
         .btn-secondary {
@@ -329,7 +358,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             width: 80px;
             height: 80px;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--primary-soft), #e0e7ff);
+            background: linear-gradient(135deg, var(--primary-soft), var(--primary-surface));
             border: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -372,7 +401,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
         }
 
         .action-link:hover {
-            border-color: #b2c6f6;
+            border-color: var(--primary-border);
             box-shadow: 0 3px 8px rgba(9, 24, 63, 0.1);
             transform: translateY(-1px);
         }
@@ -415,22 +444,22 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             padding: 0.8rem 0.9rem;
             border-radius: 12px;
             border: 1px solid var(--border);
-            background: #fbfcff;
+            background: var(--primary-surface);
             text-decoration: none;
             color: inherit;
             transition: all 0.15s ease;
         }
 
         .chat-user-card:hover {
-            border-color: #b2c6f6;
+            border-color: var(--primary-border);
             box-shadow: 0 3px 10px rgba(9, 24, 63, 0.08);
             transform: translateY(-1px);
         }
 
         .chat-user-card.selected {
-            border-color: #b2c6f6;
-            background: #eef4ff;
-            box-shadow: inset 0 0 0 1px rgba(11, 87, 208, 0.05);
+            border-color: var(--primary-border);
+            background: var(--primary-soft);
+            box-shadow: inset 0 0 0 1px rgba(47, 108, 224, 0.08);
         }
 
         .chat-user-card.selected::before {
@@ -495,7 +524,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
 
         .message-row.self .message-bubble {
             background: var(--primary-soft);
-            border-color: #c6d8ff;
+            border-color: var(--primary-border-strong);
         }
 
         .message-header {
@@ -537,7 +566,7 @@ AI Use: Modified with GitHub Copilot on 2026-04-16.
             border: 1px dashed var(--border);
             border-radius: 12px;
             padding: 1rem;
-            background: #fbfcff;
+            background: var(--primary-surface);
         }
 
         .chip {

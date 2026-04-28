@@ -53,12 +53,15 @@ Notes: Separate upcoming_events (ascending) and past_events (descending) tables;
 
             <div class="btn-row">
                 {% if can_manage_cio %}
-                    <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}">Create Event</a>
+                    <a class="btn btn-primary" href="{% url 'profiles:create_event' cio.id %}?dashboard={{ dashboard_context }}">Create Event</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:cio_settings' cio.id %}">CIO Settings</a>
-                    <a class="btn btn-secondary" href="{% url 'profiles:cio_calendar' %}">Open CIO Calendar</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_calendar' %}?dashboard={{ dashboard_context }}">Open CIO Calendar</a>
                     <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
+                    {% if dashboard_context == "member" %}
+                        <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
+                    {% endif %}
                 {% else %}
-                    {% if request.user.profile.role == "cio" %}
+                    {% if dashboard_context == "exec" %}
                         <a class="btn btn-secondary" href="{% url 'profiles:exec' %}">Back to Executive Dashboard</a>
                     {% else %}
                         <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
@@ -101,7 +104,7 @@ Notes: Separate upcoming_events (ascending) and past_events (descending) tables;
                             {% for event in upcoming_events %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}?dashboard={{ dashboard_context }}&source=cio">
                                             <strong>{{ event.title }}</strong>
                                         </a>
                                     </td>
@@ -111,10 +114,10 @@ Notes: Separate upcoming_events (ascending) and past_events (descending) tables;
                                     {% if can_manage_cio %}
                                         <td>
                                             <a class="btn btn-secondary"
-                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">
                                                 Edit
                                             </a>
-                                            <form method="post" action="{% url 'profiles:promote_event' cio.id event.id %}" style="display:inline-block; margin:0 0 0 0.35rem;">
+                                            <form method="post" action="{% url 'profiles:promote_event' cio.id event.id %}?dashboard={{ dashboard_context }}" style="display:inline-block; margin:0 0 0 0.35rem;">
                                                 {% csrf_token %}
                                                 <button class="btn btn-primary" type="submit" {% if not can_promote and not event.is_promoted %}disabled{% endif %}>
                                                     {% if event.is_promoted %}Re-Promote{% else %}Promote{% endif %}
@@ -156,7 +159,7 @@ Notes: Separate upcoming_events (ascending) and past_events (descending) tables;
                             {% for event in past_events %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}">
+                                        <a href="{% url 'profiles:event_detail' cio.id event.id %}?dashboard={{ dashboard_context }}&source=cio">
                                             <strong>{{ event.title }}</strong>
                                         </a>
                                     </td>
@@ -166,7 +169,7 @@ Notes: Separate upcoming_events (ascending) and past_events (descending) tables;
                                     {% if can_manage_cio %}
                                         <td>
                                             <a class="btn btn-secondary"
-                                               href="{% url 'profiles:edit_event' cio.id event.id %}">
+                                               href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">
                                                 Edit
                                             </a>
                                         </td>
