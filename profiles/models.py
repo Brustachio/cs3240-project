@@ -1,4 +1,10 @@
 # AI Citation
+# Description: Profile model
+# AI Use: Generated with ChatGPT.
+#   Prompt: "How to build a Django profile model that contains different user types?"
+# Notes: Used to help write code for the initial Profile class, part of it was modified during development process.
+
+# AI Citation
 # Description: CIO, Membership, and Event models
 # AI Use: Generated with GitHub Copilot on 2026-03-29.
 #   Prompt: "Build CIO model with public/hidden status, image field, plus Membership and Event models"
