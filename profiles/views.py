@@ -16,10 +16,17 @@
 #   Prompt: "Create a home view that displays site information and contact details for both authenticated and unauthenticated users"
 # Notes: Public-facing page with feature overview and CTA buttons
 
+# AI Citation
+# Description: Custom logout handler for home-page redirect
+# AI Use: Generated with GitHub Copilot on 2026-04-28.
+#   Prompt: "Create a logout view that accepts link-based logout and redirects users to the home page"
+# Notes: Supports GET-based logout links and sends users back to the public home page
+
 from datetime import datetime
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout as auth_logout
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -35,6 +42,26 @@ def home_view(request):
     if request.user.is_authenticated:
         return redirect('profiles:profile')
     return render(request, "profiles/home.html")
+
+
+def logout_view(request):
+    """Show a confirmation page on GET and log the user out on POST."""
+    next_url = request.POST.get("next") or request.GET.get("next") or reverse("home")
+
+    if request.method == "GET":
+        return render(
+            request,
+            "account/logout.html",
+            {
+                "logout_action": reverse("profiles:logout"),
+                "cancel_url": next_url,
+                "redirect_field_name": "next",
+                "redirect_field_value": next_url,
+            },
+        )
+
+    auth_logout(request)
+    return redirect('home')
 
 
 def parse_event_datetime(raw_date):

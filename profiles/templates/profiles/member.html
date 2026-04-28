@@ -174,7 +174,7 @@ Notes: Reworked into a two-column dashboard layout with sidebar quick actions.
                                 <div class="action-sub">Return to executive tools for your organizations.</div>
                             </a>
                         {% else %}
-                            <a class="action-link" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log Out">
+                            <a class="action-link" href="{% url 'profiles:logout' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log Out">
                                 <div class="action-title">Log Out</div>
                                 <div class="action-sub">Sign out of your account securely.</div>
                             </a>

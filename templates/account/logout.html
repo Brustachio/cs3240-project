@@ -14,6 +14,8 @@ Notes: Colors standardized and auth panel decorations tuned.
 {% block title %}Sign Out{% endblock %}
 
 {% block content %}
+    {% url 'account_logout' as default_logout_action %}
+    {% url 'profiles:profile' as default_cancel_url %}
     <style>
         .auth-shell {
             width: min(920px, 100% - 2rem);
@@ -149,7 +151,7 @@ Notes: Colors standardized and auth panel decorations tuned.
             <h1 class="auth-title">Sign Out</h1>
             <p class="auth-subtitle">Are you sure you want to sign out of your account?</p>
 
-            <form method="post" action="{% url 'account_logout' %}">
+            <form method="post" action="{{ logout_action|default:default_logout_action }}">
                 {% csrf_token %}
                 {% if redirect_field_value %}
                     <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
@@ -157,7 +159,7 @@ Notes: Colors standardized and auth panel decorations tuned.
 
                 <div class="auth-actions">
                     <button class="auth-btn auth-btn-danger" type="submit">Yes, Sign Out</button>
-                    <a class="auth-btn auth-btn-secondary" href="{% if redirect_field_value %}{{ redirect_field_value }}{% else %}{% url 'profiles:profile' %}{% endif %}">Cancel</a>
+                    <a class="auth-btn auth-btn-secondary" href="{{ cancel_url|default:redirect_field_value|default:default_cancel_url }}">Cancel</a>
                 </div>
             </form>
         </section>
