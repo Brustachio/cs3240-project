@@ -1,8 +1,9 @@
+{% extends "profiles/base.html" %}
 {% comment %}
 AI Citation
 Description: CIO detail page
 AI Use: Generated with GitHub Copilot on 2026-03-29.
-  Prompt: "Build CIO detail page with organization info, event list, and create button"
+    Prompt: "Build CIO detail page with organization info, event list, and create button"
 Notes: Event list, create button restricted to CIO creators
 {% endcomment %}
 
@@ -10,7 +11,7 @@ Notes: Event list, create button restricted to CIO creators
 AI Citation
 Description: CIO detail page refinement
 AI Use: Modified with GitHub Copilot on 2026-04-12.
-    Prompt: "Restyle the CIO detail page to match the shared dashboard theme and keep CIO management actions visible only to CIO owners."
+        Prompt: "Restyle the CIO detail page to match the shared dashboard theme and keep CIO management actions visible only to CIO owners."
 Notes: Added card-based layout, event tables, and role-gated controls.
 {% endcomment %}
 
@@ -18,11 +19,9 @@ Notes: Added card-based layout, event tables, and role-gated controls.
 AI Citation
 Description: CIO details and event management page with promotion controls and split event sections
 AI Use: Modified with GitHub Copilot on 2026-04-16.
-  Prompt: "Split events into Upcoming and Past sections, add event promotion controls with quota display, add CIO Calendar link, fix back navigation for non-owner CIO users"
+    Prompt: "Split events into Upcoming and Past sections, add event promotion controls with quota display, add CIO Calendar link, fix back navigation for non-owner CIO users"
 Notes: Separate upcoming_events (ascending) and past_events (descending) tables; promotion buttons and quota display for CIO owners; role-aware back button routing; promotion status feedback alerts.
 {% endcomment %}
-
-{% extends "profiles/base.html" %}
 
 {% block title %}{{ cio.name }} - CIO Details{% endblock %}
 

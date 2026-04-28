@@ -1,12 +1,11 @@
+{% extends "profiles/base.html" %}
 {% comment %}
 AI Citation
 Description: Member personal calendar with role-aware back navigation
 AI Use: Modified with GitHub Copilot on 2026-04-16.
-  Prompt: "Fix calendar back button routing to be role-aware (CIO users go to exec dashboard, members go to member dashboard)"
+    Prompt: "Fix calendar back button routing to be role-aware (CIO users go to exec dashboard, members go to member dashboard)"
 Notes: Added role conditional logic to route back to correct dashboard based on user's role.
 {% endcomment %}
-
-{% extends "profiles/base.html" %}
 
 {% block title %}My Calendar{% endblock %}
 

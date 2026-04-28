@@ -1,8 +1,9 @@
+{% extends "profiles/base.html" %}
 {% comment %}
 AI Citation
 Description: Event detail page
 AI Use: Modified with GitHub Copilot on 2026-04-13.
-    Prompt: "hidden CIOs shouldn't have any of their events public but only to approved users"
+        Prompt: "hidden CIOs shouldn't have any of their events public but only to approved users"
 Notes: Event access and RSVP behavior were adjusted to respect hidden CIO visibility rules.
 {% endcomment %}
 
@@ -10,10 +11,9 @@ Notes: Event access and RSVP behavior were adjusted to respect hidden CIO visibi
 AI Citation
 Description: Event details page with past-event RSVP blocking and promotion feedback
 AI Use: Modified with GitHub Copilot on 2026-04-16.
-  Prompt: "Disable RSVP for past events and show explanatory message; add feedback for promotion status"
+    Prompt: "Disable RSVP for past events and show explanatory message; add feedback for promotion status"
 Notes: Added is_past_event and rsvp_blocked context check; disabled RSVP button for past events with alert message; added promotion status feedback (limit/ok/private/past).
 {% endcomment %}
-{% extends "profiles/base.html" %}
 
 {% block title %}{{ event.title }}{% endblock %}
 
@@ -52,7 +52,7 @@ Notes: Added is_past_event and rsvp_blocked context check; disabled RSVP button 
         {% endif %}
 
         <div class="btn-row">
-            <form method="post" action="{% url 'profiles:rsvp_event' cio.id event.id %}">
+            <form method="post" action="{{ rsvp_action_url }}">
                 {% csrf_token %}
                 <button class="btn {% if is_attending %}btn-secondary{% else %}btn-primary{% endif %}" {% if is_past_event %}disabled{% endif %}>
                     {% if is_past_event %}RSVP Closed{% elif is_attending %}Cancel RSVP{% else %}RSVP{% endif %}
@@ -60,12 +60,12 @@ Notes: Added is_past_event and rsvp_blocked context check; disabled RSVP button 
             </form>
 
             {% if can_manage_event %}
-                <a class="btn btn-secondary" href="{% url 'profiles:edit_event' cio.id event.id %}">Edit Event</a>
+                <a class="btn btn-secondary" href="{% url 'profiles:edit_event' cio.id event.id %}?dashboard={{ dashboard_context }}">Edit Event</a>
             {% endif %}
 
             <a class="btn btn-secondary"
-               href="{% url 'profiles:cio_detail' cio.id %}">
-                Back to CIO
+               href="{{ back_url }}">
+                {{ back_label }}
             </a>
         </div>
     </section>
