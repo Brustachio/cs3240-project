@@ -1,22 +1,3 @@
-{% comment %}
-AI Citation
-Description: Event creation form
-AI Use: Generated with GitHub Copilot on 2026-03-29.
-  Prompt: "Build event form with title, description, and datetime"
-Notes: Date/time input for event scheduling
-{% endcomment %}
-
-<<<<<<< HEAD
-{% comment %}
-AI Citation
-Description: Event creation form refinement
-AI Use: Modified with GitHub Copilot on 2026-04-12.
-    Prompt: "Restyle the create event form so it matches the CIO dashboard theme and stays readable on the shared base layout."
-Notes: Kept the form structure intact while aligning styling with the rest of the site.
-{% endcomment %}
-
-=======
->>>>>>> a907efd7624c0d37d9a2c73921c4e57f56535e47
 {% extends "profiles/base.html" %}
 
 {% block title %}Create Event - {{ cio.name }}{% endblock %}
@@ -75,12 +56,8 @@ Notes: Kept the form structure intact while aligning styling with the rest of th
 
                 <div class="btn-row">
                     <button class="btn btn-primary" type="submit">Create Event</button>
-                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard={{ dashboard_context }}&source=cio">Cancel</a>
-                    {% if dashboard_context == "member" %}
-                        <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
-                    {% else %}
-                        <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
-                    {% endif %}
+                    <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
+                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
                 </div>
             </form>
         </section>

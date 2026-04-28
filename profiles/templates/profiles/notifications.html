@@ -1,6 +1,11 @@
 {% extends "profiles/base.html" %}
-
-{% block title %}Notifications{% endblock %}
+{% comment %}
+AI Citation
+Description: Notifications list with event reminder context
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+    Prompt: "Update notifications to show event reminder type context with event title when applicable"
+Notes: Added conditional rendering for event reminders vs messages; displays event.title and timestamp for all notification types.
+{% endcomment %}
 
 {% block content %}
 <div class="container-narrow">

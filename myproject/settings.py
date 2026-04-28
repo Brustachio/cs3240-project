@@ -119,6 +119,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
+# AI Citation: Changed from UTC to America/New_York on 2026-04-16 to show message and event times in user's local Eastern timezone.
 TIME_ZONE = 'America/New_York'
 
 USE_I18N = True

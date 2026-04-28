@@ -1,12 +1,19 @@
+{% extends "profiles/base.html" %}
 {% comment %}
 AI Citation
 Description: Messages inbox page
 AI Use: Modified with GitHub Copilot on 2026-04-13.
-    Prompt: "Can you remove the 'chat with' and just have the name of the person 
+        Prompt: "Can you remove the 'chat with' and just have the name of the person"
+
+AI Citation
+Description: Message timestamp localization and no-JavaScript scroll positioning
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+    Prompt: "Show message timestamps in user's local timezone with timezone abbreviation, fix messaging visibility to only show users from shared CIO context, implement anchor-based scroll positioning after message send without JavaScript (use #chat-bottom fragment redirect)"
+    Notes: Added |localtime|date filter for timestamps with timezone abbreviation; Added chat-bottom anchor element inside message container for fragment navigation; Removed JavaScript-based async send in favor of anchor redirect approach. 
 Notes: Unified the chat layout, removed the chat-with label, and made dashboard navigation role-aware.
 {% endcomment %}
 
-{% extends "profiles/base.html" %}
+{% load tz %}
 
 {% block title %}Messages{% endblock %}
 
@@ -20,7 +27,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
             </div>
             <div class="btn-row" style="margin-top:0;">
                 <a class="btn btn-secondary" href="{% url 'profiles:profile' %}">Back to Profile</a>
-                {% if request.user.profile.role == "cio" %}
+                {% if dashboard_context == "exec" %}
                     <a class="btn btn-primary" href="{% url 'profiles:exec' %}">Back to CIO Dashboard</a>
                 {% else %}
                     <a class="btn btn-primary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
@@ -38,7 +45,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
 
             <div class="chat-list">
                 {% for item in conversation_summaries %}
-                    <a class="chat-user-card {% if selected_conversation_id == item.conversation.id %}selected{% endif %}" href="{% url 'profiles:inbox' %}?conversation={{ item.conversation.id }}">
+                    <a class="chat-user-card {% if selected_conversation_id == item.conversation.id %}selected{% endif %}" href="{% url 'profiles:inbox' %}?dashboard={{ dashboard_context }}&conversation={{ item.conversation.id }}">
                         <div style="display:flex; align-items:center; gap:0.75rem;">
                             {% if item.other_user_avatar_url %}
                                 <img src="{{ item.other_user_avatar_url }}" alt="{{ item.other_user.get_full_name|default:item.other_user.username }}" class="avatar" style="width:44px; height:44px; border-radius:50%;">
@@ -71,7 +78,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
             {% if new_chat_users %}
                 <div class="chat-list">
                     {% for item in new_chat_users %}
-                        <a class="chat-user-card" href="{% url 'profiles:start_chat' item.user.id %}">
+                        <a class="chat-user-card" href="{% url 'profiles:start_chat' item.user.id %}?dashboard={{ dashboard_context }}">
                             <div style="display:flex; align-items:center; gap:0.75rem;">
                                 {% if item.avatar_url %}
                                     <img src="{{ item.avatar_url }}" alt="{{ item.user.get_full_name|default:item.user.username }}" class="avatar" style="width:44px; height:44px; border-radius:50%;">
@@ -88,7 +95,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="chat-empty">No other users found.</div>
+                <div class="chat-empty">No other users found in your CIOs.</div>
             {% endif %}
         </aside>
 
@@ -117,7 +124,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                                             {{ message.sender.get_full_name|default:message.sender.username }}
                                         {% endif %}
                                     </span>
-                                    <span class="message-time">{{ message.timestamp|date:"M d, g:i A" }}</span>
+                                    <span class="message-time">{{ message.timestamp|localtime|date:"M d, g:i A T" }}</span>
                                 </div>
                                 <div class="message-content">{{ message.content }}</div>
                             </div>
@@ -125,9 +132,10 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% empty %}
                         <div class="chat-empty">No messages yet. Send the first one below.</div>
                     {% endfor %}
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="conversation_id" value="{{ selected_conversation.id }}">
                     <div class="field" style="margin-top:0;">
@@ -152,9 +160,10 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
 
                 <div class="chat-messages" style="margin-top:0.9rem; flex:1;">
                     <div class="chat-empty">No messages yet. Send the first one below.</div>
+                    <div id="chat-bottom"></div>
                 </div>
 
-                <form method="post" class="chat-compose">
+                <form method="post" class="chat-compose" id="chat-compose">
                     {% csrf_token %}
                     <input type="hidden" name="new_user_id" value="{{ selected_other_user.id }}">
                     <div class="field" style="margin-top:0;">
@@ -176,4 +185,5 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
         </section>
     </div>
 </div>
+
 {% endblock %}

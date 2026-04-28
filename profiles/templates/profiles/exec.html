@@ -1,12 +1,17 @@
+{% extends "profiles/base.html" %}
 {% comment %}
 AI Citation
 Description: Executive dashboard
 AI Use: Generated with GitHub Copilot on 2026-03-29.
-  Prompt: "Build executive dashboard with CIO selection, join requests, roster, and quick actions"
+    Prompt: "Build executive dashboard with CIO selection, join requests, roster, and quick actions"
+
+AI Citation
+Description: Event validation, roster engagement status, CIO calendar access, event promotion controls, Account management, Notifications badge, button consistency
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+    Prompt: "Add event datetime min constraints, show roster engagement status (Active/Inactive) based on 30-day RSVP window, add CIO Calendar quick-action link, add Notifications quick-action card with red unread count badge, convert CIO organization table action links to styled button groups, replace Session card with Account card containing Edit Profile and Swap to Member Dashboard actions, remove Messages button from CIO table actions, change Enter button from primary to secondary for consistency"
+    Notes: Roster displays engagement_status badge and last_rsvp timestamp; CIO Calendar aggregates all owned CIO events; Notifications card shows unread count; Action buttons grouped with flex layout; Account card styled as action subcards.
 Notes: CIO summary, org list, pending requests, roster table, action shortcuts
 {% endcomment %}
-
-{% extends "profiles/base.html" %}
 
 {% block title %}Executive Dashboard{% endblock %}
 

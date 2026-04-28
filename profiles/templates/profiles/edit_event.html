@@ -1,4 +1,25 @@
 {% extends "profiles/base.html" %}
+{% comment %}
+AI Citation
+Description: Event creation form
+AI Use: Generated with GitHub Copilot on 2026-03-29.
+    Prompt: "Build event form with title, description, and datetime"
+Notes: Date/time input for event scheduling
+
+AI Citation
+Description: Event creation form with past-date validation
+AI Use: Modified with GitHub Copilot on 2026-04-16.
+    Prompt: "Add datetime min constraint to prevent creating past events"
+Notes: Added min attribute to datetime-local input to restrict event dates to future times based on current local time.
+{% endcomment %}
+
+{% comment %}
+AI Citation
+Description: Event creation form refinement
+AI Use: Modified with GitHub Copilot on 2026-04-12.
+        Prompt: "Restyle the create event form so it matches the CIO dashboard theme and stays readable on the shared base layout."
+Notes: Kept the form structure intact while aligning styling with the rest of the site.
+{% endcomment %}
 
 {% block title %}Edit Event - {{ cio.name }}{% endblock %}
 
@@ -12,7 +33,7 @@
         <div class="alert">{{ error }}</div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data" action="{% url 'profiles:edit_event' cio_id=cio.id event_id=event.id %}?dashboard={{ dashboard_context }}">
+        <form method="post" enctype="multipart/form-data" action="{% url 'profiles:edit_event' cio_id=cio.id event_id=event.id %}">
             {% csrf_token %}
 
             <div class="field">
@@ -55,12 +76,8 @@
 
             <div class="btn-row">
                 <button class="btn btn-primary" type="submit">Save Changes</button>
-                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard={{ dashboard_context }}&source=cio">Cancel</a>
-                {% if dashboard_context == "member" %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Back to Member Dashboard</a>
-                {% else %}
-                    <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
-                {% endif %}
+                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}">Cancel</a>
+                <a class="btn btn-secondary" href="{% url 'profiles:exec' %}?cio={{ cio.id }}">Back to Executive Dashboard</a>
             </div>
         </form>
     </section>
