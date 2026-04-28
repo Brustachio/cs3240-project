@@ -18,7 +18,7 @@ app_name = 'profiles'
 
 urlpatterns = [
     path('admin-dashboard/', views.user_admin_dashboard, name='user_admin_dashboard'),
-    path('logout/', LogoutView.as_view(next_page='/accounts/login/'), name='logout'),
+    path('logout/', LogoutView.as_view(next_page='/home/'), name='logout'),
     path('', views.profile_view, name='profile'),
     path('member/', views.member_view, name='member'),
     path('exec/', views.exec_view, name='exec'),

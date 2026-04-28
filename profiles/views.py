@@ -10,6 +10,12 @@
 #   Prompt: "Restrict CIO dashboard actions to CIO user types only and update deployment handling for production migrations."
 # Notes: Added role-aware checks for CIO detail and event creation flows.
 
+# AI Citation
+# Description: Landing page view for unauthenticated users
+# AI Use: Generated with GitHub Copilot on 2026-04-28.
+#   Prompt: "Create a home view that displays site information and contact details for both authenticated and unauthenticated users"
+# Notes: Public-facing page with feature overview and CTA buttons
+
 from datetime import datetime
 from datetime import timedelta
 
@@ -22,6 +28,11 @@ from .models import CIO, CIORequest, Event, Membership, Profile, Conversation, M
 
 from django.contrib.auth.models import User
 from django.db.models import Count, Max
+
+
+def home_view(request):
+    """Public landing page with site information and CTA buttons."""
+    return render(request, "profiles/home.html")
 
 
 def parse_event_datetime(raw_date):

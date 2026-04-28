@@ -87,7 +87,7 @@ Notes: Custom image URL upload, Google OAuth fallback, role selection
                     <a class="btn btn-secondary" href="{% url 'profiles:member' %}">Browse and Join CIOs</a>
                 {% endif %}
 
-                <a class="btn btn-danger" href="{% url 'account_logout' %}?next={{ request.get_full_path|urlencode }}">Log Out</a>
+                <a class="btn btn-danger" href="{% url 'profiles:logout' %}">Log Out</a>
             </div>
         </section>
     </div>
