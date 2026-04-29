@@ -56,17 +56,17 @@ This project strictly follows the required CS 3240 technology stack:
 
 1. Username / password we can use to login to Django Admin
 Username: admin
-Password: admin 123456789
+Password: 123456789
 
-3. Tell us anything we need to know about running/using your app (e.g., accounts, tricky feature, etc.):
+4. Tell us anything we need to know about running/using your app (e.g., accounts, tricky feature, etc.):
 
-Exec account:
-username: exec_test
-password: Testpass123!
+Exec account:  
+Username: exec_test  
+Password: Testpass123!
 
-Member account:
-username: member_test
-password: Testpass123!
+Member account:  
+Username: member_test  
+Password: Testpass123!
 
 
 How to test:
