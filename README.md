@@ -28,7 +28,7 @@ Our site targets CIO leadership and members by providing robust internal tools f
 ---
 
 ## Authentication & Roles
-- Google Login integration (required login method)
+- Google Login integration (login method)
 - Multiple meaningful user levels:
   - **Member** – standard CIO participants with no additional permissions
   - **CIO creator** – elevated permissions for managing the organization (creating events etc.)
