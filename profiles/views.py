@@ -11,6 +11,18 @@
 # Notes: Added role-aware checks for CIO detail and event creation flows.
 
 # AI Citation
+# Description: Direct messaging feature
+# AI Use: Assisted with ChatGPT on 2026-04-13 - modified with GitHub Copilot.
+#   Prompt: "Help provide a starting point to implement a basic messaging system in Django."
+# Notes: Created DM(Chat) featuer allowing messaging between users to happen.
+
+# AI Citation
+# Description: Unread notification feature
+# AI Use: Assisted with ChatGPT on 2026-04-28 - modified with GitHub Copilot..
+#   Prompt: "Help provide a starting point to add basic unread in-app notifications for new messages in Django."
+# Notes: Added notifications for unread messages
+
+# AI Citation
 # Description: Landing page view for unauthenticated users
 # AI Use: Generated with GitHub Copilot on 2026-04-28.
 #   Prompt: "Create a home view that displays site information and contact details for both authenticated and unauthenticated users"
