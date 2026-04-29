@@ -11,10 +11,22 @@
 # Notes: Status choices, image_url fields for future S3 integration
 
 # AI Citation
+# Description: Direct messaging feature
+# AI Use: Assisted with ChatGPT on 2026-04-13 - modified with GitHub Copilot.
+#   Prompt: "Help provide a starting point to implement a basic messaging system in Django."
+# Notes: Created DM(Chat) featuer allowing messaging between users to happen.
+
+# AI Citation
 # Description: Event promotion fields and event reminder notification support
 # AI Use: Generated with GitHub Copilot on 2026-04-16.
 #   Prompt: "Add is_promoted and promoted_at fields to Event model, extend Notification model to support event reminders with event ForeignKey"
 # Notes: Enables event promotion tracking, rolling 7-day promotion cap enforcement, and in-app event reminder notifications for RSVPs.
+
+# AI Citation
+# Description: Unread notification feature
+# AI Use: Assisted with ChatGPT on 2026-04-28 - modified with GitHub Copilot..
+#   Prompt: "Help provide a starting point to add basic unread in-app notifications for new messages in Django."
+# Notes: Added notifications for unread messages
 
 from django.db import models
 from django.contrib.auth.models import User
