@@ -47,6 +47,90 @@ Notes: Reworked into a two-column dashboard layout with sidebar quick actions.
                     </form>
                 </section>
 
+                <!--
+                Source / AI Citation
+                Description: Member dashboard "Owned Clubs" display section
+                Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+                AI Use: Generated with Claude during development.
+                  Prompt 1: "Analyze the codebase. I want to implement an Owned Clubs section. How do you think I should approach it?"
+                  Prompt 2: "Make a skeleton for this new feature without changing any existing logic."
+                Notes: Modified to match existing card/table UI pattern and integrated with current dashboard layout.
+                -->
+                {% if owned_clubs %}
+                <section class="card">
+                    <h3>Owned Clubs</h3>
+                    <p class="subtitle">Organizations you created and manage.</p>
+
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Created</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cio in owned_clubs %}
+                                    <tr>
+                                        <td>{{ cio.name }}</td>
+                                        <td>{{ cio.description|default:"-" }}</td>
+                                        <td>{{ cio.created_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard=member&source=member">Enter</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                {% endif %}
+
+                <!--
+                Source / AI Citation
+                Description: Member dashboard "My Clubs" display section
+                Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+                AI Use: Generated with Claude during development.
+                  Prompt 1: "Analyze the codebase. I want to implement a My Clubs section. How do you think I should approach it?"
+                  Prompt 2: "Make a skeleton for this new feature without changing unrelated logic."
+                Notes: Modified to match existing card/table UI pattern and approved membership display.
+                -->
+                <section class="card">
+                    <h3>My Clubs</h3>
+                    <p class="subtitle">Organizations you are an approved member of.</p>
+
+                    {% if my_clubs %}
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Created</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cio in my_clubs %}
+                                        <tr>
+                                            <td>{{ cio.name }}</td>
+                                            <td>{{ cio.description|default:"-" }}</td>
+                                            <td>{{ cio.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a class="btn btn-secondary" href="{% url 'profiles:cio_detail' cio.id %}?dashboard=member&source=member">Enter</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">You haven't joined any clubs yet. Browse available CIOs below to get started.</div>
+                    {% endif %}
+                </section>
+
                 <section class="card">
                     <h3>Available CIOs</h3>
                     <p class="subtitle">Organizations you can view and request access to.</p>

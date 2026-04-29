@@ -17,6 +17,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
 
 {% block title %}Messages{% endblock %}
 
+{% block head %}{% endblock %}
 {% block content %}
 <div class="container">
     <section class="card">
@@ -109,6 +110,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% endif %}
                     <div class="cio-header-text" style="flex:1; min-width:0;">
                         <h2 style="margin:0; font-size:1.1rem; font-weight:700; line-height:1.2;">{{ selected_other_user.get_full_name|default:selected_other_user.username }}</h2>
+                        {% if selected_other_user_relationship %}<span class="badge" style="font-size:0.72rem; margin-top:0.2rem; display:inline-block;">{{ selected_other_user_relationship }}</span>{% endif %}
                     </div>
                 </div>
 
@@ -155,6 +157,7 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
                     {% endif %}
                     <div class="cio-header-text" style="flex:1; min-width:0;">
                         <h2 style="margin:0; font-size:1.1rem; font-weight:700; line-height:1.2;">{{ selected_other_user.get_full_name|default:selected_other_user.username }}</h2>
+                        {% if selected_other_user_relationship %}<span class="badge" style="font-size:0.72rem; margin-top:0.2rem; display:inline-block;">{{ selected_other_user_relationship }}</span>{% endif %}
                     </div>
                 </div>
 
@@ -186,4 +189,69 @@ Notes: Unified the chat layout, removed the chat-with label, and made dashboard 
     </div>
 </div>
 
+<!--
+Source / AI Citation
+Description: Messaging auto-refresh and partial chat update behavior
+Source: Generated with Claude based on analysis of the existing messaging template and frontend behavior.
+AI Use: Generated with Claude during development.
+  Prompt 1: "Analyze the messaging system we have now. Explain how it works, what files control it, and what limitations it has. Do not change code."
+  Prompt 2: "I implemented a refresh every 3 seconds, but that broke the site by refreshing too fast and kicking me out of the messaging box. How do you think I should handle it?"
+  Prompt 3: "Write a skeleton to implement that fix so it stops kicking me out while typing and does not lose unsent messages."
+Notes: I identified the lack of live message updates, tried my own refresh-based fix, and found that it interrupted typing and could lose unsent messages. I used Claude to analyze why that approach failed and think through a safer solution with me, then wrote the final solution based on Claude's suggested skeleton.
+-->
+<script>
+(function () {
+    'use strict';
+
+    var POLL_MS        = 5000;   
+    var NEAR_BOTTOM_PX = 120;    
+
+    var compose = document.getElementById('content');
+    var msgBox  = document.querySelector('.chat-messages');
+
+    /* ── scroll to bottom on initial load ── */
+    var anchor = document.getElementById('chat-bottom');
+    if (anchor) anchor.scrollIntoView();
+
+   
+    if (!msgBox) return;
+
+    function nearBottom() {
+        return (msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight) < NEAR_BOTTOM_PX;
+    }
+
+   
+    function userIsActive() {
+        if (!compose) return false;
+        return document.activeElement === compose || compose.value.trim() !== '';
+    }
+
+    function poll() {
+        if (userIsActive()) return;
+
+        var wasNearBottom = nearBottom();
+
+        fetch(window.location.href, { credentials: 'same-origin' })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                var doc   = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.querySelector('.chat-messages');
+
+          
+                if (!fresh || fresh.innerHTML === msgBox.innerHTML) return;
+
+                msgBox.innerHTML = fresh.innerHTML;
+
+               
+                if (wasNearBottom) {
+                    var bottom = document.getElementById('chat-bottom');
+                    if (bottom) bottom.scrollIntoView({ behavior: 'smooth' });
+                }
+            })
+            .catch(function () { /* silent — never disrupt the user on error */ });
+    }
+
+    setInterval(poll, POLL_MS);
+}());
+</script>
 {% endblock %}

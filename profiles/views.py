@@ -264,6 +264,30 @@ def member_view(request):
 
     memberships = Membership.objects.filter(user=request.user)
     membership_map = {m.cio_id: m.status for m in memberships}
+
+    # Source / AI Citation
+    # Description: Member dashboard "Owned Clubs" display section
+    # Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+    # AI Use: Generated with Claude during development.
+    #   Prompt 1: "Analyze the codebase. I want to implement an Owned Clubs section. How do you think I should approach it?"
+    #   Prompt 2: "Make a skeleton for this new feature without changing any existing logic."
+    # Notes: Modified to match existing member dashboard logic, ensured owned clubs are excluded from Available CIOs, and preserved all existing behavior.
+    owned_clubs = list(CIO.objects.filter(created_by=request.user))
+    owned_club_ids = {cio.id for cio in owned_clubs}
+
+    # Source / AI Citation
+    # Description: Member dashboard "My Clubs" display section
+    # Source: Generated with Claude based on analysis of the existing codebase and dashboard structure.
+    # AI Use: Generated with Claude during development.
+    #   Prompt 1: "Analyze the codebase. I want to implement a My Clubs section. How do you think I should approach it?"
+    #   Prompt 2: "Make a skeleton for this new feature without changing unrelated logic."
+    # Notes: Modified to match existing member dashboard logic, template structure, styling, and approved membership behavior.
+    approved_memberships = Membership.objects.filter(
+        user=request.user, status="approved"
+    ).select_related("cio")
+    my_clubs = [m.cio for m in approved_memberships]
+    my_club_ids = {m.cio_id for m in approved_memberships}
+    cios = cios.exclude(id__in=my_club_ids | owned_club_ids)
     cio_request = CIORequest.objects.filter(user=request.user).order_by("-created_at").first()
     ensure_upcoming_event_reminders(request.user)
 
@@ -290,6 +314,8 @@ def member_view(request):
         'cio_request': cio_request,
         'promoted_events': promoted_events,
         'unread_notifications_count': unread_notifications_count,
+        'my_clubs': my_clubs,
+        'owned_clubs': owned_clubs,
     })
 
 
@@ -1022,6 +1048,31 @@ def get_user_avatar_url(user):
     return None
 
 
+def get_relationship_label(current_user, other_user):
+   
+    user_cio_ids = get_user_related_cio_ids(current_user)
+    if not user_cio_ids:
+        return None
+
+    owned = CIO.objects.filter(
+        id__in=user_cio_ids, created_by=other_user
+    ).order_by("name")
+    if owned.exists():
+        names = ", ".join(c.name for c in owned)
+        return f"Your exec · {names}"
+
+    member = CIO.objects.filter(
+        id__in=user_cio_ids,
+        membership__user=other_user,
+        membership__status="approved",
+    ).order_by("name").distinct()
+    if member.exists():
+        names = ", ".join(c.name for c in member)
+        return f"Both in: {names}"
+
+    return None
+
+
 @login_required
 def inbox_view(request):
     if request.user.profile.role == 'admin':
@@ -1112,6 +1163,11 @@ def inbox_view(request):
         selected_other_user = selected_new_user
         selected_other_user_avatar_url = get_user_avatar_url(selected_new_user)
 
+    selected_other_user_relationship = (
+        get_relationship_label(request.user, selected_other_user)
+        if selected_other_user else None
+    )
+
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
         if not content:
@@ -1156,6 +1212,7 @@ def inbox_view(request):
             "selected_conversation": selected_conversation,
             "selected_other_user": selected_other_user,
             "selected_other_user_avatar_url": selected_other_user_avatar_url,
+            "selected_other_user_relationship": selected_other_user_relationship,
             "selected_messages": selected_messages,
             "selected_conversation_id": selected_conversation.id if selected_conversation else None,
             "selected_new_user_id": selected_new_user.id if selected_new_user else None,
